@@ -29,7 +29,9 @@ public let defaultLocale = ChineseLocale.zhCN
 /// Counts the characters written only in 简体 against those written only in
 /// 繁體. Returns `nil` for a tie, which is the common case: most characters
 /// are the same in both scripts. Treat `nil` as "either".
-public func detectScript(_ text: String, _ hansOnly: ScriptCharacters, _ hantOnly: ScriptCharacters) -> Script? {
+public func detectScript(
+    _ text: String, _ hansOnly: ScriptCharacters, _ hantOnly: ScriptCharacters
+) -> Script? {
     var hans = 0
     var hant = 0
     for scalar in text.unicodeScalars {

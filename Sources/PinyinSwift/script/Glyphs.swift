@@ -89,7 +89,9 @@ public func toCanonicalGlyphs(_ text: String) -> String {
 ///
 /// The syllable matters only for a character the two standards split on a
 /// reading. See ``isReadingSensitive(_:)``.
-public func toRegionalGlyph(_ character: String, _ region: Region, _ syllable: Syllable? = nil) -> String {
+public func toRegionalGlyph(
+    _ character: String, _ region: Region, _ syllable: Syllable? = nil
+) -> String {
     if region == defaultRegion {
         return character
     }
@@ -112,7 +114,9 @@ func regionalGlyphsOf(_ character: String, _ region: Region) -> [String] {
 ///
 /// Readings line up with characters by position. A position with no syllable
 /// takes the region's default form.
-public func toRegionalGlyphs(_ text: String, _ region: Region, _ readings: [Syllable?] = []) -> String {
+public func toRegionalGlyphs(
+    _ text: String, _ region: Region, _ readings: [Syllable?] = []
+) -> String {
     if region == defaultRegion {
         return text
     }

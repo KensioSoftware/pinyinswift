@@ -30,7 +30,9 @@ func applyRegion(
 }
 
 /// What settled a choice once the region has had its say.
-private func evidenceAfter(_ choice: ScriptChoice, _ alternatives: [String], _ isGuess: Bool) -> ScriptEvidence {
+private func evidenceAfter(
+    _ choice: ScriptChoice, _ alternatives: [String], _ isGuess: Bool
+) -> ScriptEvidence {
     if alternatives.isEmpty {
         return .locked
     }

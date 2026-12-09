@@ -49,7 +49,9 @@ private func keepConcerning(
             from: choice.from,
             to: concerning,
             evidence: .reading,
-            alternatives: ([choice.to] + choice.alternatives).filter { !$0.isIdentical(to: concerning) }
+            alternatives: ([choice.to] + choice.alternatives).filter {
+                !$0.isIdentical(to: concerning)
+            }
         )
     }
 }
