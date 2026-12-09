@@ -25,3 +25,18 @@ struct ReadmeTests {
                 == "Zhè piān wénzhāng bú tài cháng.")
     }
 }
+
+@Suite("README script examples")
+struct ReadmeScriptTests {
+    @Test("The script examples give what the README says")
+    func scriptExamples() throws {
+        let dictionary = try PinyinDictionary(tier: .standard)
+        let tables = try ScriptTables()
+        #expect(dictionary.toScript("我的头发", tables: tables, options: ScriptOptions(to: .zhHant)) == "我的頭髮")
+        #expect(dictionary.toScript("出发", tables: tables, options: ScriptOptions(to: .zhHant)) == "出發")
+        #expect(dictionary.toScript("面包里", tables: tables, options: ScriptOptions(to: .zhHantHK)) == "麪包裏")
+        #expect(dictionary.toScript("乾隆皇帝", tables: tables) == "乾隆皇帝")
+        let pieces = dictionary.toScriptPieces("我的头发", tables: tables, options: ScriptOptions(to: .zhHant))
+        #expect(pieces.choices[3] == ScriptChoice(from: "发", to: "髮", evidence: .reading, alternatives: ["發"]))
+    }
+}
