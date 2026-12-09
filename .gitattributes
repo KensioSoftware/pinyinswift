@@ -1,0 +1,2 @@
+# Copied from the pinned pinyinjs release by scripts/fetch-data.sh.
+Sources/PinyinSwift/Resources/data/* -diff linguist-generated
