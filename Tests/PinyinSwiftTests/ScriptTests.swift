@@ -28,14 +28,14 @@ struct ScriptTests {
     }
 
     @Test("A compatibility ideograph is not looked up as the unified one")
-    func compatibilityIdeograph() throws {
-        let tables = try ScriptTables()
+    func compatibilityIdeograph() {
         // U+F9D1 is canonically equivalent to 六, which Swift's == accepts.
         #expect("\u{F9D1}" == "六")
-        let unified = "们"
-        #expect(tables.toTraditional[unified] != nil)
-        #expect(tables.hansOnly.contains(unified))
-        #expect(!tables.toTraditional.characters.contains { $0.unicodeScalars.first!.value >= 0xF900 && $0.unicodeScalars.first!.value <= 0xFAFF })
+        let tables = ScriptTables(text: "t\t六\t陸\nh\t六\n")
+        #expect(tables.toTraditional["六"] != nil)
+        #expect(tables.toTraditional["\u{F9D1}"] == nil)
+        #expect(tables.toTraditional.convertCharacter("\u{F9D1}", nil).unicodeScalars.elementsEqual("\u{F9D1}".unicodeScalars))
+        #expect(!tables.hansOnly.contains("\u{F9D1}"))
     }
 
     @Test("A table reads only the tags it knows")
