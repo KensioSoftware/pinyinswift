@@ -6,9 +6,9 @@ typealias ConformanceRunner = @Sendable ([JSONValue]) throws -> JSONValue
 
 /// The Swift call behind each ported suite, by suite name.
 ///
-/// A suite missing from here is reported as skipped. Positions in outputs are
-/// UTF-16 offsets in the file, so a runner for an API that counts in other
-/// units converts before returning.
+/// A suite missing from here is reported as skipped. Positions in outputs
+/// count Unicode code points, the same unit as indices into a Swift string's
+/// `unicodeScalars`.
 enum ConformanceRunners {
     static let bySuite: [String: ConformanceRunner] = [
         "writeSyllable-marks": { args in

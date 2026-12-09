@@ -66,12 +66,19 @@ suite is `readSyllable` here.
 
 ## Text and offsets
 
-pinyinjs works on JavaScript strings. It counts UTF-16 code units and compares
-strings unit by unit. Swift's `String` counts grapheme clusters, and its `==`
-treats canonically equivalent strings as equal. The port uses UTF-16 offsets
-wherever pinyinjs does, so that both libraries cut strings in the same places.
-The conformance tests compare strings by Unicode scalar, which tells `ǎ` apart
-from `a` followed by a combining caron.
+Positions in pinyinjs's outputs (the `at` and `length` of segments, checked
+syllables and `match` ranges) count Unicode code points. 𠮷 counts as one. In
+Swift a position is an index into `unicodeScalars`, so the two libraries report
+the same numbers.
+
+Inside, pinyinjs works on JavaScript strings, which index UTF-16 code units and
+compare unit by unit. Swift's `String` counts grapheme clusters, and its `==`
+treats canonically equivalent strings as equal. The port cuts strings at UTF-16
+offsets where pinyinjs does (when it splits a run of pinyin into syllables, for
+example). The dictionary reader (still to come) has to compare keys by UTF-16
+unit, matching the order of the `.keys` files. The conformance tests compare
+strings by Unicode scalar, which tells `ǎ` apart from `a` followed by a
+combining caron.
 
 ## Data
 

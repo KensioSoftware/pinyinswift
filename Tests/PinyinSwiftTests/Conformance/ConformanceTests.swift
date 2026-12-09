@@ -33,7 +33,7 @@ struct ConformanceTests {
         #expect(file.format == ConformanceFile.supportedFormat)
         #expect(file.pinyinjs == pin.version)
         #expect(file.dataFormat == supportedDataFormat)
-        #expect(file.offsets == "utf-16")
+        #expect(file.offsets == "code-points")
         let unknown = Set(ConformanceRunners.bySuite.keys).subtracting(file.suites.map(\.name))
         #expect(unknown.isEmpty, "runners for suites the file lacks: \(unknown.sorted())")
     }
