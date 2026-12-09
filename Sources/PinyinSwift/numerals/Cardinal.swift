@@ -141,7 +141,7 @@ func cardinalHanzi(_ value: Double, _ options: CardinalOptions = CardinalOptions
     var rest = Int(value)
     while rest > 0 {
         groups.append(rest % 10_000)
-        rest = rest / 10_000
+        rest /= 10_000
     }
 
     var written = ""

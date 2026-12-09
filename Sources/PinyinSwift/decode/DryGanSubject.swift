@@ -45,10 +45,8 @@ func isWetThingDrying(_ characters: [String], _ at: Int) -> Bool {
         return false
     }
     let end = subjectEnd(characters, at)
-    for thing in wet {
-        if spellsBefore(characters, end, thing) {
-            return true
-        }
+    for thing in wet where spellsBefore(characters, end, thing) {
+        return true
     }
     return false
 }

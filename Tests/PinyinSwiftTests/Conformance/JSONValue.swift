@@ -93,6 +93,8 @@ extension JSONValue: CustomStringConvertible {
         case .bool(let value):
             String(value)
         case .number(let value):
+            // The ternary gives the case's String, so this is a false positive.
+            // swiftlint:disable:next void_function_in_ternary
             value.rounded() == value && abs(value) < 1e15 ? String(Int(value)) : String(value)
         case .string(let value):
             Self.quote(value)

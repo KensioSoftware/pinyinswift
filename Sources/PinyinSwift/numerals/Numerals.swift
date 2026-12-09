@@ -80,6 +80,7 @@ func numeralHanzi(
         cardinal.counts = options.counts == true && parsed.fraction == ""
         // The checks above are the ones cardinalHanzi throws for, and the
         // whole part has no sign, so this cannot throw.
+        // swiftlint:disable:next force_try
         whole = try! cardinalHanzi(quantity, cardinal)
     }
 

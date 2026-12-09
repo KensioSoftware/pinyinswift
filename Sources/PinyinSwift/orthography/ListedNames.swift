@@ -11,6 +11,7 @@
 private let listedWordTable: [String: [ListedWord]] = Dictionary(
     listedNames.entries.map { entry in
         // The table is checked by pinyinjs's tests; a bad entry throws there.
+        // swiftlint:disable:next force_try
         (entry.key, try! listedWords(entry.key, entry.value))
     },
     uniquingKeysWith: { _, last in last }

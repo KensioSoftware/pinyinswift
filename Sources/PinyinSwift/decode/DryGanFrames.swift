@@ -36,10 +36,8 @@ private func isGraded(_ characters: [String], _ at: Int) -> Bool {
     if characters[js: at + 1] == "得" {
         return false
     }
-    for degree in dryGanDegree {
-        if spellsBefore(characters, at, degree) {
-            return true
-        }
+    for degree in dryGanDegree where spellsBefore(characters, at, degree) {
+        return true
     }
     return false
 }
