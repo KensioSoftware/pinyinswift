@@ -7,8 +7,10 @@ import Testing
 /// the Swift port.
 ///
 /// A suite with a runner in ``ConformanceRunners`` must reproduce every case's
-/// output. The suites without one are not ported yet, and one test reports
-/// them together as skipped. (Swift Testing cancels a test with all of its
+/// output. The suites in ``ConformanceRunners/excluded`` cover features left
+/// out on purpose, and one test reports them by name as skipped. The other
+/// suites without a runner are not ported yet, and another test reports them
+/// together as skipped. (Swift Testing cancels a test with all of its
 /// arguments, so a skip inside the parameterized test would skip every suite.)
 @Suite("Conformance")
 struct ConformanceTests {
@@ -45,13 +47,31 @@ struct ConformanceTests {
         #expect(file.offsets == "code-points")
         let unknown = Set(ConformanceRunners.bySuite.keys).subtracting(file.suites.map(\.name))
         #expect(unknown.isEmpty, "runners for suites the file lacks: \(unknown.sorted())")
+        let stale = ConformanceRunners.excluded.subtracting(file.suites.map(\.name))
+        #expect(stale.isEmpty, "excluded suites the file lacks: \(stale.sorted())")
+        let both = ConformanceRunners.excluded.intersection(ConformanceRunners.bySuite.keys)
+        #expect(both.isEmpty, "suites both excluded and ported: \(both.sorted())")
     }
 
     @Test("Unported suites")
     func unportedSuites() throws {
-        let unported = Self.suiteNames.filter { ConformanceRunners.bySuite[$0] == nil }
+        let unported = Self.suiteNames.filter {
+            ConformanceRunners.bySuite[$0] == nil && !ConformanceRunners.excluded.contains($0)
+        }
         if !unported.isEmpty {
             try skip("\(unported.count) suites not ported yet: \(unported.joined(separator: ", "))")
+        }
+    }
+
+    /// The suites of features pinyinswift leaves out on purpose. They are
+    /// never ported, so they are reported apart from the unported ones.
+    @Test("Excluded suites")
+    func excludedSuites() throws {
+        let excluded = Self.suiteNames.filter { ConformanceRunners.excluded.contains($0) }
+        if !excluded.isEmpty {
+            try skip(
+                "\(excluded.count) suites left out of pinyinswift: "
+                    + excluded.joined(separator: ", "))
         }
     }
 
