@@ -8,12 +8,12 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 
 ## Status
 
-The syllable and tone layer, the dictionary, segmentation and conversion are
-ported, and pass their conformance suites (`writeSyllable-*`, `readSyllable*`,
-`stripToneMarks`, `toneFromMarks`, `splitSyllables`, `convert*`,
-`convertGreedily` and `segment`). Script conversion, the output formats,
-transcriptions, the numeral API, matching, checking and candidates are still to
-come.
+The syllable and tone layer, the dictionary, segmentation, conversion and
+script conversion are ported, and pass their conformance suites
+(`writeSyllable-*`, `readSyllable*`, `stripToneMarks`, `toneFromMarks`,
+`splitSyllables`, `convert*`, `convertGreedily`, `segment`, `toScript`,
+`toScript-words` and `toScriptPieces`). The output formats, transcriptions, the
+numeral API, matching, checking and candidates are still to come.
 
 ```swift
 import PinyinSwift
@@ -27,6 +27,15 @@ dictionary.segment("你好")                         // 你 at 0, 好 at 1
 let hint = try ReadingHint(word: "太长", reading: "tài cháng")
 dictionary.convert("这篇文章不太长。", options: ConvertOptions(readings: [hint]))
                                                   // "Zhè piān wénzhāng bú tài cháng."
+
+let tables = try ScriptTables()
+dictionary.toScript("我的头发", tables: tables, options: ScriptOptions(to: .zhHant))
+                                                  // "我的頭髮"
+dictionary.toScript("出发", tables: tables, options: ScriptOptions(to: .zhHant))
+                                                  // "出發"
+dictionary.toScript("面包里", tables: tables, options: ScriptOptions(to: .zhHantHK))
+                                                  // "麪包裏"
+dictionary.toScript("乾隆皇帝", tables: tables)    // "乾隆皇帝" (乾 read qián)
 
 readSyllable("jiù")                        // j + iou, tone 4
 writeSyllable(readSyllable("lv3")!)        // "lǚ"
@@ -81,6 +90,11 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `ConvertOptions` (an object of optional fields) | `ConvertOptions` (a struct whose fields start at pinyinjs's defaults) |
 | `ReadingHints` (`{ word: reading }`, `{ word, reading }`, `{ at, reading }`) | `[ReadingHint]` (`ReadingHint(word:reading:)`, `ReadingHint(at:reading:)`) |
 | `ToneNotation` `"none"` | `ToneNotation.plain` |
+| `readScriptTables(text)`, `ScriptTables` | `ScriptTables()`, `ScriptTables(directory:)`, `ScriptTables(text:)` |
+| `toScript(dictionary, tables, text, options)` | `dictionary.toScript(text, tables:, options:)` |
+| `toScriptPieces(dictionary, tables, text, options)` | `dictionary.toScriptPieces(text, tables:, options:)` |
+| `ScriptTarget` (`"zh-Hant-HK"`), `Script` (`"Hans"`), `Region` (`"HK"`) | `ScriptTarget.zhHantHK`, `Script.hans`, `Region.hk` |
+| `convertCharacter(table, character, syllable)` | `table.convertCharacter(character, syllable)` |
 
 ## Text and offsets
 
@@ -119,6 +133,13 @@ share it. Loading checks `format` in `manifest.json`, and throws
 
 Measured on an Apple M5 Max with a release build: the time to construct the
 dictionary, and the growth in the process's physical footprint.
+
+The script tables (`script.map`, 295 KB) load separately with
+`ScriptTables()`. They are immutable and `Sendable` too. Loading them takes
+about 11 ms cold and 7 ms warm, and grows the footprint by 4 to 6 MB, of which
+about 1 MB stays with the instance. `toScript` converts a 117-character
+paragraph in about 4.3 ms with the `standard` tier, most of it the same lattice
+decode `convert` runs.
 
 [`scripts/fetch-data.sh`](scripts/fetch-data.sh) copies the pinned version's
 files into `Sources/PinyinSwift/Resources/data`, and the full tier and the
