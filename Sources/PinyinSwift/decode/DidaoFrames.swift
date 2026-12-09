@@ -16,7 +16,9 @@ private let intoWords = Set(
     [
         "钻进 鑽進 走进 走進 爬进 爬進 跑进 跑進 躲进 躲進 逃进 逃進",
         "进入 進入 挖掘 一条 一條",
-    ].flatMap { line in line.split(separator: " ", omittingEmptySubsequences: false).map(String.init) }
+    ].flatMap { line in
+        line.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+    }
 )
 
 /// Characters after 地道 that place something in a tunnel or at its mouth:

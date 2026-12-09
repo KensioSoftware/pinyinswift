@@ -61,12 +61,18 @@ struct ReadingHintTests {
     @Test("A malformed hint throws when it is made")
     func malformed() {
         #expect(throws: ReadingHintError.noWord) { try ReadingHint(word: "", reading: "a") }
-        #expect(throws: ReadingHintError.empty(subject: "长")) { try ReadingHint(word: "长", reading: " ") }
+        #expect(throws: ReadingHintError.empty(subject: "长")) {
+            try ReadingHint(word: "长", reading: " ")
+        }
         #expect(throws: ReadingHintError.notPinyin(subject: "长", token: "xyz")) {
             try ReadingHint(word: "长", reading: "xyz")
         }
-        #expect(throws: ReadingHintError.notAPosition(-1)) { try ReadingHint(at: -1, reading: "chang2") }
-        #expect(throws: ReadingHintError.notOneSyllable(subject: "position 0", reading: "chang2 da4")) {
+        #expect(throws: ReadingHintError.notAPosition(-1)) {
+            try ReadingHint(at: -1, reading: "chang2")
+        }
+        #expect(
+            throws: ReadingHintError.notOneSyllable(subject: "position 0", reading: "chang2 da4")
+        ) {
             try ReadingHint(at: 0, reading: "chang2 da4")
         }
     }

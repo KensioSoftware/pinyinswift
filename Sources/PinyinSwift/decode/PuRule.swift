@@ -65,7 +65,8 @@ let spreadingPu = EdgeRule(name: "spreading-pu") { context in
         if puPu.contains(characters[js: at] ?? "")
             && puAspect.contains(characters[js: at + 1] ?? "")
             && here != nil
-            && !isSameSyllable(here!, puSpread) {
+            && !isSameSyllable(here!, puSpread)
+        {
             return .forbid
         }
     }

@@ -9,7 +9,8 @@
 /// speaker (他刻薄的话), a verb of speaking (说了很蠢的话) or another 的
 /// (我说过的最愚蠢的话). A bare 难听的话 is left to the conditional.
 func describesSpeech(_ context: EdgeContext, _ from: Int) -> Bool {
-    guard let quality = wordsEndingAt(context, from, 2).first(where: { ofSpeech.contains($0) }) else {
+    guard let quality = wordsEndingAt(context, from, 2).first(where: { ofSpeech.contains($0) })
+    else {
         return false
     }
     var start = from - toCharacters(quality).count

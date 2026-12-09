@@ -65,7 +65,8 @@ private let modifying = "的"
 func isComparedWith(_ context: EdgeContext) -> Bool {
     let characters = context.characters
     let edge = context.edge
-    let compares = characters
+    let compares =
+        characters
         .jsSlice(0, edge.from)
         .enumerated()
         .contains { at, character in

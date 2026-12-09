@@ -45,7 +45,8 @@ func isHeldAgainst(_ context: EdgeContext, _ at: Int, _ reading: Syllable) -> Bo
                 continue
             }
             if let held = context.dictionary.lookup(word)?.reading[js: at - from],
-               !isSameSyllable(held, reading) {
+                !isSameSyllable(held, reading)
+            {
                 return true
             }
         }

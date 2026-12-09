@@ -99,7 +99,8 @@ private func writeGroup(_ group: Int, _ options: GroupOptions) -> String {
         }
         // 十五 rather than 一十五: the 一 drops only from a bare leading 十.
         let isBareTen = value == 1 && place == "十" && written == "" && options.isLeading
-        written += isBareTen
+        written +=
+            isBareTen
             ? place
             : digitAt(value, place, written == "", options) + place
     }
@@ -109,7 +110,8 @@ private func writeGroup(_ group: Int, _ options: GroupOptions) -> String {
 
 /// Whether a number is a safe integer, as `Number.isSafeInteger` decides.
 private func isSafeInteger(_ value: Double) -> Bool {
-    value.isFinite && value.rounded(.towardZero) == value && Swift.abs(value) <= 9_007_199_254_740_991
+    value.isFinite && value.rounded(.towardZero) == value
+        && Swift.abs(value) <= 9_007_199_254_740_991
 }
 
 /// Write a non-negative integer as a cardinal: 12345 → 一万二千三百四十五.
@@ -120,7 +122,8 @@ private func isSafeInteger(_ value: Double) -> Bool {
 ///
 /// Throws `CardinalRangeError` for a negative, a fraction, or anything above
 /// 10^16.
-func cardinalHanzi(_ value: Double, _ options: CardinalOptions = CardinalOptions()) throws -> String {
+func cardinalHanzi(_ value: Double, _ options: CardinalOptions = CardinalOptions()) throws -> String
+{
     if !isSafeInteger(value) || value < 0 || value > largestCardinal {
         throw CardinalRangeError(message: "not a writable whole number: \(value.numeralText)")
     }

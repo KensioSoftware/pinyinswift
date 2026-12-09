@@ -97,7 +97,8 @@ private func countedAt(_ characters: [String], _ at: Int) -> Bool {
 private let prize = ObtainedKind(
     namedAt: { characters, at in
         let character = characters[js: at] ?? ""
-        return (character == "分"
+        return
+            (character == "分"
             && countedAt(characters, at)
             && !notScoreAfter.contains(characters[js: at + 1] ?? ""))
             || character == "奖"

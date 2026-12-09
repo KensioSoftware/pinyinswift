@@ -5,7 +5,8 @@ import PinyinSwift
 ///
 /// A suite that names a tier is given that tier's dictionary. The others are
 /// given `nil`.
-typealias ConformanceRunner = @Sendable (_ args: [JSONValue], _ dictionary: PinyinDictionary?)
+typealias ConformanceRunner =
+    @Sendable (_ args: [JSONValue], _ dictionary: PinyinDictionary?)
     throws -> JSONValue
 
 /// The Swift call behind each ported suite, by suite name.
@@ -43,13 +44,16 @@ enum ConformanceRunners {
             JSONValue(splitSyllables(try string(args, 0)))
         },
         "convert": { args, dictionary in
-            .string(try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
+            .string(
+                try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
         },
         "convert-core": { args, dictionary in
-            .string(try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
+            .string(
+                try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
         },
         "convert-standard": { args, dictionary in
-            .string(try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
+            .string(
+                try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
         },
         "convert-words-core": { args, dictionary in
             .string(try require(dictionary).convert(try string(args, 0)))

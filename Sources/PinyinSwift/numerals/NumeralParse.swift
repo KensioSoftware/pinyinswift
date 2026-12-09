@@ -108,7 +108,8 @@ func digitsHanzi(_ digits: String, _ zero: String) -> String {
     let digitList = toCharacters(digitCharacters)
     return toCharacters(digits)
         .map { digit in
-            digit == "0" ? zero : (jsNumberOfCharacter(digit).flatMap { digitList[js: $0] } ?? digit)
+            digit == "0"
+                ? zero : (jsNumberOfCharacter(digit).flatMap { digitList[js: $0] } ?? digit)
         }
         .joined()
 }
@@ -186,5 +187,6 @@ private func jsNumberString(_ value: Double) -> String {
     if k == 1 {
         return digits + "e" + sign + String(Swift.abs(e))
     }
-    return String(digits.prefix(1)) + "." + String(digits.dropFirst()) + "e" + sign + String(Swift.abs(e))
+    return String(digits.prefix(1)) + "." + String(digits.dropFirst()) + "e" + sign
+        + String(Swift.abs(e))
 }

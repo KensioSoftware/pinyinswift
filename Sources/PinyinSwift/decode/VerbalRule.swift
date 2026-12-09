@@ -31,7 +31,8 @@ private func frameAt(_ context: EdgeContext, _ at: Int) -> VerbalFrame? {
     }
     if isBoundAt(context, at, frame)
         || isHeldAgainst(context, at, frame.reading)
-        || !frame.isVerbalAt(context, at) {
+        || !frame.isVerbalAt(context, at)
+    {
         return nil
     }
     return frame

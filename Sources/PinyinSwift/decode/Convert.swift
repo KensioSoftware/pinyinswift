@@ -19,7 +19,9 @@ extension PinyinDictionary {
     ///
     /// The decoder takes the longest dictionary word at each position. It is
     /// kept to measure ``convert(_:options:)`` against. Use that instead.
-    public func convertGreedily(_ text: String, options: ConvertOptions = ConvertOptions()) -> String {
+    public func convertGreedily(
+        _ text: String, options: ConvertOptions = ConvertOptions()
+    ) -> String {
         joinPieces(convertWith(greedyDecoder, self, text, options))
     }
 }

@@ -1,9 +1,10 @@
 // The port of pinyinjs's src/decode/decoders.ts.
 
 /// A decoder: one run in, its words out.
-typealias Decode = @Sendable (
-    PinyinDictionary, String, DecodeContext, ResolvedHints?, ChineseLocale
-) -> [ScoredWord]
+typealias Decode =
+    @Sendable (
+        PinyinDictionary, String, DecodeContext, ResolvedHints?, ChineseLocale
+    ) -> [ScoredWord]
 
 /// The lattice decoder, without confidence.
 let latticeDecoder: Decode = { dictionary, run, context, hints, locale in

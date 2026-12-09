@@ -47,7 +47,8 @@ private func isCountingAt(_ context: EdgeContext, _ at: Int) -> Bool {
     }
     if isBareAt(context, at + 1, shuUpTo)
         || startsWithAny(context, at + 1, shuTimes)
-        || isBareAt(context, at + 1, shuAspect) {
+        || isBareAt(context, at + 1, shuAspect)
+    {
         return true
     }
     guard let before = wordEndingAt(context, at), shuBefore.contains(before) else {

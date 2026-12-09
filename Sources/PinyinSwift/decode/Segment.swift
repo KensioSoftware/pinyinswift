@@ -25,7 +25,8 @@ extension PinyinDictionary {
     public func segment(_ text: String) -> [Segment] {
         let runs = splitRuns(text)
         let said: [String] = runs.enumerated().map { at, run in
-            run.isHan ? "" : (readNumbersIn(run.text, surroundingCharacters(runs, at)).last?.hanzi ?? "")
+            run.isHan
+                ? "" : (readNumbersIn(run.text, surroundingCharacters(runs, at)).last?.hanzi ?? "")
         }
         var segments: [Segment] = []
         var at = 0

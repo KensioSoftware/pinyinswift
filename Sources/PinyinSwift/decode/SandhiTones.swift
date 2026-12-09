@@ -87,7 +87,8 @@ func isCounting(_ syllables: [Syllable], _ at: Int, _ characters: [String?] = []
     }
     let before: String? = characters[js: at - 1] ?? nil
     let after: String? = characters[js: at + 1] ?? nil
-    let continues = after == nil
+    let continues =
+        after == nil
         ? continuesNumber.contains(spelt(at + 1))
         : continuesNumberCharacters.contains(after!)
     if before == nil

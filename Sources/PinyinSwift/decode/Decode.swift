@@ -9,7 +9,8 @@ func decodeRun(
     _ hints: ResolvedHints? = nil,
     _ after: String = ""
 ) -> [DecodedWord] {
-    let held = runLattice(dictionary, run, rules, DecodeContext(before: before, after: after), hints)
+    let held = runLattice(
+        dictionary, run, rules, DecodeContext(before: before, after: after), hints)
     let units = decodeReadings(held.lattice, projectReadings(held.lattice))
     return runGroups(held, units).map { wordFrom(dictionary, held.lattice, $0) }
 }
@@ -24,7 +25,8 @@ func decodeRunScored(
     _ hints: ResolvedHints? = nil,
     _ after: String = ""
 ) -> [ScoredWord] {
-    let held = runLattice(dictionary, run, rules, DecodeContext(before: before, after: after), hints)
+    let held = runLattice(
+        dictionary, run, rules, DecodeContext(before: before, after: after), hints)
     let units = scoreReadings(held.lattice, projectReadings(held.lattice))
     return runGroups(held, units).map { group in
         ScoredWord(

@@ -16,12 +16,15 @@ private let infixNumerals: Set<String> = quantityCharacters.union(["几", "幾",
 /// result.
 private let aspectMarks: Set<String> = ["了", "过", "過"]
 private let potentialMarks: Set<String> = ["不", "得"]
-private let potentialComplements: Set<String> = ["着", "著", "好", "了", "成", "够", "夠", "完", "饱", "飽", "上"]
+private let potentialComplements: Set<String> = [
+    "着", "著", "好", "了", "成", "够", "夠", "完", "饱", "飽", "上",
+]
 private let results: Set<String> = ["够", "夠", "好", "完", "饱", "飽", "足"]
 
 /// The classifier, the 好 a sleep can be, and the units of the object's count.
 private let infixClassifiers: Set<String> = ["个", "個"]
-private let durations: [[String]] = ["小时", "小時", "钟头", "鐘頭", "天", "夜", "晚上", "会儿", "會兒"].map(toCharacters)
+private let durations: [[String]] = ["小时", "小時", "钟头", "鐘頭", "天", "夜", "晚上", "会儿", "會兒"].map(
+    toCharacters)
 private let infixCountedUnits: [[String]] = ["下", "年", "周", "週", "星期", "个月", "個月"].map(toCharacters)
 private let dian: Set<String> = ["点", "點"]
 private let er: Set<String> = ["儿", "兒"]

@@ -21,8 +21,10 @@ struct ConformanceTests {
 
     /// The ported suites whose dictionary tier can be loaded.
     static var portedSuiteNames: [String] {
-        suites.filter { ConformanceRunners.bySuite[$0.name] != nil && TestDictionaries.hasTier($0.tier) }
-            .map(\.name)
+        suites.filter {
+            ConformanceRunners.bySuite[$0.name] != nil && TestDictionaries.hasTier($0.tier)
+        }
+        .map(\.name)
     }
 
     static var suites: [ConformanceSuite] {
@@ -34,7 +36,8 @@ struct ConformanceTests {
         let file = try ConformanceFile.shared.get()
         let pin = try JSONDecoder().decode(
             Pin.self,
-            from: Data(contentsOf: ConformanceFile.repositoryRoot.appendingPathComponent("pinyinjs.json"))
+            from: Data(
+                contentsOf: ConformanceFile.repositoryRoot.appendingPathComponent("pinyinjs.json"))
         )
         #expect(file.format == ConformanceFile.supportedFormat)
         #expect(file.pinyinjs == pin.version)

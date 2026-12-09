@@ -19,7 +19,7 @@ private func isSame(_ left: String?, _ right: String?) -> Bool {
     switch (left, right) {
     case (nil, nil):
         true
-    case let (left?, right?):
+    case (let left?, let right?):
         left.isIdentical(to: right)
     default:
         false

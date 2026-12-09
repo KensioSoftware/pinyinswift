@@ -8,7 +8,9 @@ private let shortestDivisible = 3
 /// A division is only proposed where both halves are words in their own
 /// right. The most even division wins, and the one whose rarer half is less
 /// rare breaks a tie: 水彩筆 is 水彩 + 筆. `nil` where nothing qualifies.
-func divisionOf(_ dictionary: PinyinDictionary, _ word: String, _ reading: [Syllable]) -> (Int, Int)? {
+func divisionOf(
+    _ dictionary: PinyinDictionary, _ word: String, _ reading: [Syllable]
+) -> (Int, Int)? {
     let characters = toCharacters(word)
     // 儿化 folds two characters into one syllable, so a reading shorter than
     // the word cannot be cut at a character boundary.

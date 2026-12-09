@@ -57,7 +57,9 @@ extension NumeralOptions {
 /// `nil` for anything that is not a number, and for a `cardinal` whose whole
 /// part is too large to write. The fractional part is always read digit by
 /// digit: 3.14 is 三点一四.
-func numeralHanzi(_ value: some NumeralValue, _ options: NumeralOptions = NumeralOptions()) -> String? {
+func numeralHanzi(
+    _ value: some NumeralValue, _ options: NumeralOptions = NumeralOptions()
+) -> String? {
     guard let parsed = parse(value) else {
         return nil
     }
@@ -88,7 +90,8 @@ func numeralHanzi(_ value: some NumeralValue, _ options: NumeralOptions = Numera
 /// Read written numeral 汉字 as syllables.
 ///
 /// `nil` where the text holds anything that is not a numeral character.
-func readNumeralHanzi(_ hanzi: String, _ options: NumeralOptions = NumeralOptions()) -> [Syllable]? {
+func readNumeralHanzi(_ hanzi: String, _ options: NumeralOptions = NumeralOptions()) -> [Syllable]?
+{
     let isYao = options.yao ?? false
     var syllables: [Syllable] = []
 
@@ -106,13 +109,17 @@ func readNumeralHanzi(_ hanzi: String, _ options: NumeralOptions = NumeralOption
 ///
 /// The readings are underlying, as the dictionary's are, so a caller runs the
 /// sandhi pass over the result.
-func readNumeral(_ value: some NumeralValue, _ options: NumeralOptions = NumeralOptions()) -> [Syllable]? {
+func readNumeral(
+    _ value: some NumeralValue, _ options: NumeralOptions = NumeralOptions()
+) -> [Syllable]? {
     let hanzi = numeralHanzi(value, options)
     return hanzi == nil ? nil : readNumeralHanzi(hanzi!, options)
 }
 
 /// Write a percentage the way it is said: 95% → 百分之九十五.
-func percentHanzi(_ value: some NumeralValue, _ options: NumeralOptions = NumeralOptions()) -> String? {
+func percentHanzi(
+    _ value: some NumeralValue, _ options: NumeralOptions = NumeralOptions()
+) -> String? {
     // 百分之二 counts hundredths, so the 两 of 两个 has nothing to attach to.
     var settings = options
     settings.counts = false
@@ -135,5 +142,6 @@ func fractionHanzi(
 
 /// `Number.isSafeInteger`.
 private func isSafeInteger(_ value: Double) -> Bool {
-    value.isFinite && value.rounded(.towardZero) == value && Swift.abs(value) <= 9_007_199_254_740_991
+    value.isFinite && value.rounded(.towardZero) == value
+        && Swift.abs(value) <= 9_007_199_254_740_991
 }
