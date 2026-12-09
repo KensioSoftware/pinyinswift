@@ -60,8 +60,16 @@ jobs:
           args: -color
 
   test:
-    name: Test
+    name: ${{ matrix.name }}
     runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Test
+            configuration: debug
+          - name: Test (release)
+            configuration: release
     steps:
       - uses: actions/checkout@v7
         with:
@@ -70,10 +78,15 @@ jobs:
       # The bundled data is committed, so it has to be the pinned version's.
       - name: Check the bundled data matches the pin
         run: git diff --exit-code --stat -- Sources/PinyinSwift/Resources/data
-      - name: Test in debug
-        run: swift test -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete
-      - name: Test in release
-        run: swift test -c release -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete
+      - uses: actions/cache@v6
+        with:
+          path: .build
+          key: build-${{ runner.os }}-${{ matrix.configuration }}-${{ hashFiles('Package.swift', 'Package.resolved', 'pinyinjs.json') }}-${{ hashFiles('Sources/**', 'Tests/**') }}
+          restore-keys: build-${{ runner.os }}-${{ matrix.configuration }}-${{ hashFiles('Package.swift', 'Package.resolved', 'pinyinjs.json') }}-
+      - run: >-
+          swift test -c ${{ matrix.configuration }}
+          -Xswiftc -warnings-as-errors
+          -Xswiftc -strict-concurrency=complete
 
   build:
     name: Build (${{ matrix.platform }})
