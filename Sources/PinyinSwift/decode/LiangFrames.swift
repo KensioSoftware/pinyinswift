@@ -59,7 +59,8 @@ private func isMeasuringAt(_ context: EdgeContext, _ at: Int) -> Bool {
         || startsWithAny(context, at + 1, liangTimes)
         || startsWithAny(context, at + 1, liangMeasured)
         || characters[js: at + 1] == "量"
-        || characters[js: at - 1] == "量" {
+        || characters[js: at - 1] == "量"
+    {
         return true
     }
     let before = wordEndingAt(context, at)

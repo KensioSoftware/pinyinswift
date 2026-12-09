@@ -1,0 +1,28 @@
+# SwiftLint runs the checks that swift format does not make. Layout is left to
+# swift format (.swift-format): the rules below that would fight it are off.
+
+included:
+  - Package.swift
+  - Sources
+  - Tests
+
+disabled_rules:
+  # swift format owns layout. It breaks long lines at 100 columns, puts `{` on
+  # its own line after a condition that wraps, and keeps trailing commas as
+  # written.
+  - line_length
+  - opening_brace
+  - trailing_comma
+  # Names follow pinyinjs, so short ones such as `at`, `to` and the pinyin
+  # initials and finals (`zh`, `ü`) stay as the port spells them.
+  - identifier_name
+  # The port mirrors the shape of each pinyinjs function, line by line, so
+  # function length, branch count and tuple size are pinyinjs's choices.
+  - cyclomatic_complexity
+  - function_body_length
+  - large_tuple
+  # Data is decoded with String(decoding:as:), which replaces invalid UTF-8
+  # the way JavaScript's TextDecoder does, rather than failing.
+  - optional_data_string_conversion
+
+strict: true

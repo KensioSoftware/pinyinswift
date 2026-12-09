@@ -146,6 +146,18 @@ The suites that run on the `full` tier read it from `.pinyinjs/data` (or the
 directory `PINYINSWIFT_DATA` names), and show as one skipped test if it is
 missing.
 
+## Formatting and linting
+
+```bash
+swift format format --in-place --recursive Package.swift Sources Tests
+swift format lint --strict --recursive Package.swift Sources Tests
+swiftlint lint --strict
+```
+
+`swift format` comes with the Swift toolchain and reads `.swift-format`.
+SwiftLint reads `.swiftlint.yml`. CI runs SwiftLint 0.65.1, and other versions
+can report different findings.
+
 ## Licence
 
 The code is Apache-2.0 (see [LICENSE](LICENSE)). The data files are CC BY-SA

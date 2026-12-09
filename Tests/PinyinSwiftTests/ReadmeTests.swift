@@ -1,6 +1,5 @@
-import Testing
-
 import PinyinSwift
+import Testing
 
 @Suite("README examples")
 struct ReadmeTests {

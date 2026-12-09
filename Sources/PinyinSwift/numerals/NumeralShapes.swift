@@ -34,7 +34,8 @@ struct NumberShape: Sendable {
                 }
             }
             found.append(
-                NumberShapeMatch(text: String(decoding: units[from..<at], as: UTF16.self), index: from)
+                NumberShapeMatch(
+                    text: String(decoding: units[from..<at], as: UTF16.self), index: from)
             )
         }
         return found
@@ -77,15 +78,15 @@ struct TimeShape: Sendable {
         for hourDigits in [2, 1] {
             let colon = from + hourDigits
             guard colon < units.count,
-                  (from..<colon).allSatisfy({ isDigitUnit(units[$0]) }),
-                  units[colon] == 0x3A || units[colon] == 0xFF1A
+                (from..<colon).allSatisfy({ isDigitUnit(units[$0]) }),
+                units[colon] == 0x3A || units[colon] == 0xFF1A
             else {
                 continue
             }
             let end = colon + 3
             guard end <= units.count,
-                  isDigitUnit(units[colon + 1]),
-                  isDigitUnit(units[colon + 2])
+                isDigitUnit(units[colon + 1]),
+                isDigitUnit(units[colon + 2])
             else {
                 continue
             }

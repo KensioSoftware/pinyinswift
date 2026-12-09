@@ -126,5 +126,7 @@ public func applyToneMark(_ syllable: String, _ tone: Tone?) -> String {
     guard let tone, tone != .neutral, let target = toneMarkTarget(toneless) else {
         return toneless
     }
-    return (toneless.utf16Slice(0, target + 1) + toneDiacritic(tone) + toneless.utf16Slice(target + 1)).nfc
+    return
+        (toneless.utf16Slice(0, target + 1) + toneDiacritic(tone) + toneless.utf16Slice(target + 1))
+        .nfc
 }

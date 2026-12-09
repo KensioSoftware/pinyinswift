@@ -24,7 +24,8 @@ func scoreReadings(_ lattice: Lattice, _ projection: ReadingProjection) -> [Scor
         }
         if isSettled(projection, from, to) {
             units += settledUnits(projection, from, to).map {
-                ScoredUnit(from: $0.from, to: $0.to, reading: $0.reading, isLocked: true, alternatives: [])
+                ScoredUnit(
+                    from: $0.from, to: $0.to, reading: $0.reading, isLocked: true, alternatives: [])
             }
             continue
         }

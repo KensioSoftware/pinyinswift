@@ -27,7 +27,9 @@ private let administration = Set(
         "媒体 媒體 报纸 報紙 新闻 新聞 电视台 電視台",
         "教会 教會 召会 召會 文化 剧种 劇種 戏曲 戲曲",
         "名产 名產 特产 特產 口音 方言",
-    ].flatMap { line in line.split(separator: " ", omittingEmptySubsequences: false).map(String.init) }
+    ].flatMap { line in
+        line.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+    }
 )
 
 /// What the regions are set against: the centre (中央和地方) and the army

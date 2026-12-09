@@ -39,7 +39,8 @@ func convertWith(
         guard run.isHan else {
             return []
         }
-        return decode(dictionary, run.text, contextAround(runs, read, at), withinRuns[at], options.locale)
+        return decode(
+            dictionary, run.text, contextAround(runs, read, at), withinRuns[at], options.locale)
     }
     // Grouped once every run is decoded, because a run either side of a
     // bracketed gloss reads on from the other.

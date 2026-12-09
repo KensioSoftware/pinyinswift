@@ -12,7 +12,9 @@ let takesClause: Set<String> = Set(
             "答应 答應 同意 建议 建議 保证 保證 发誓 發誓 认为 認為 以为 以為",
             "觉得 覺得 知道 相信 听说 聽說 发现 發現 记得 記得 担心 擔心",
             "假装 假裝 表示 承认 承認 保持",
-        ].flatMap { line in line.split(separator: " ", omittingEmptySubsequences: false).map(String.init) }
+        ].flatMap { line in
+            line.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        }
 )
 
 /// What a verb before 不到 ends in where 不到 counts something short: 还有不到

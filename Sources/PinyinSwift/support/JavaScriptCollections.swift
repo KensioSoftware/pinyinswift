@@ -27,7 +27,9 @@ extension Array {
 
     /// `toSorted` or `sort`: a stable sort, which JavaScript guarantees and
     /// Swift's `sorted(by:)` does not.
-    func stableSorted(by areInIncreasingOrder: (Element, Element) throws -> Bool) rethrows -> [Element] {
+    func stableSorted(
+        by areInIncreasingOrder: (Element, Element) throws -> Bool
+    ) rethrows -> [Element] {
         try enumerated()
             .sorted { left, right in
                 if try areInIncreasingOrder(left.element, right.element) {

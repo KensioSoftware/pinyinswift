@@ -41,7 +41,8 @@ func groupedPieces(
         let group = spelled.jsSlice(at, at + length)
         for (index, text) in markWord(group, apostrophe).enumerated() {
             pieces.append(
-                ConvertedPiece(text: text, syllable: said[js: at + index], source: nil, confidence: nil))
+                ConvertedPiece(
+                    text: text, syllable: said[js: at + index], source: nil, confidence: nil))
         }
         at += length
     }
@@ -59,7 +60,10 @@ func numberPieces(
         return read(
             spelled.enumerated().flatMap { at, text in
                 (at == 0 ? [] : [plainPiece(" ")])
-                    + [ConvertedPiece(text: text, syllable: said[js: at], source: nil, confidence: nil)]
+                    + [
+                        ConvertedPiece(
+                            text: text, syllable: said[js: at], source: nil, confidence: nil)
+                    ]
             },
             segment.text
         )

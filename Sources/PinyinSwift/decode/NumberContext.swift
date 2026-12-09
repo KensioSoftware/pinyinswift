@@ -5,12 +5,15 @@ func surroundingsOf(_ context: RunContext, _ index: Int, _ count: Int) -> Numera
     let isFirst = index == 0
     let isLast = index == count - 1
     var preceding: NumeralPreceding?
-    if isFirst, let before = context.before, let syllable = before.syllable, !before.character.isEmpty {
+    if isFirst, let before = context.before, let syllable = before.syllable,
+        !before.character.isEmpty
+    {
         preceding = NumeralPreceding(character: before.character, syllable: syllable)
     }
     return NumeralSurroundings(
         preceding: preceding,
-        followingCharacter: isLast && !context.after.character.isEmpty ? context.after.character : nil
+        followingCharacter: isLast && !context.after.character.isEmpty
+            ? context.after.character : nil
     )
 }
 

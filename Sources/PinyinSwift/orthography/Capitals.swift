@@ -39,7 +39,8 @@ private func isEnding(_ character: String, _ characters: [String], _ at: Int) ->
     if !isIn(sentenceEndings, character) {
         return false
     }
-    return !(character.isIdentical(to: ".")
+    return
+        !(character.isIdentical(to: ".")
         && hasDigit(characters[js: at - 1] ?? "")
         && hasDigit(characters[js: at + 1] ?? ""))
 }

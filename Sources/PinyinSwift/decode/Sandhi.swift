@@ -19,7 +19,9 @@ private func chain(_ applied: inout [Syllable], _ at: Int) {
 /// within a constituent, between the constituents of a word (展覽 + 館 gives
 /// `zhánlánguǎn`, 紙 + 老虎 gives `zhǐláohǔ`), and between a single-syllable
 /// word and the word after it (很喜歡, 我也很好).
-private func applyThirdTone(_ syllables: [Syllable], _ grouping: SandhiGrouping? = nil) -> [Syllable] {
+private func applyThirdTone(
+    _ syllables: [Syllable], _ grouping: SandhiGrouping? = nil
+) -> [Syllable] {
     var applied = syllables
     let junctions = junctionsOf(syllables.count, grouping)
 

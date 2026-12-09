@@ -169,7 +169,9 @@ public func readSyllable(_ text: String) -> Syllable? {
 
     // 儿化: wánr is wán with an r suffix. This is tried only after the whole
     // spelling fails, so that ér and èr keep their own reading.
-    if spelling.jsHasSuffix("r"), let (initial, final) = readParts(spelling.utf16Slice(0, spelling.utf16.count - 1)) {
+    if spelling.jsHasSuffix("r"),
+        let (initial, final) = readParts(spelling.utf16Slice(0, spelling.utf16.count - 1))
+    {
         return Syllable(initial: initial, final: final, tone: tone, erhua: true)
     }
 

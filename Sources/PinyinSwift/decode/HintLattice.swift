@@ -14,7 +14,8 @@ func shiftHints(_ hints: ResolvedHints, _ by: Int) -> ResolvedHints {
 /// The positional hints inside one run, counted from its start.
 func hintsWithin(_ hints: ResolvedHints, _ from: Int, _ length: Int) -> ResolvedHints {
     var at = OrderedMap<Int, Syllable>()
-    for (position, syllable) in hints.at.entries where position >= from && position < from + length {
+    for (position, syllable) in hints.at.entries where position >= from && position < from + length
+    {
         at[position - from] = syllable
     }
     return ResolvedHints(words: hints.words, at: at)
@@ -33,7 +34,8 @@ func applyHints(_ lattice: Lattice, _ hints: ResolvedHints) -> Lattice {
 
     func wordAt(_ at: Int) -> (hint: WordHint, held: Int)? {
         for hint in hints.words where hint.reading.count == hint.characters.count {
-            for held in 0..<hint.characters.count where at - held >= 0 && matchesAt(hint, characters, at - held) {
+            for held in 0..<hint.characters.count
+            where at - held >= 0 && matchesAt(hint, characters, at - held) {
                 return (hint, held)
             }
         }
@@ -42,7 +44,9 @@ func applyHints(_ lattice: Lattice, _ hints: ResolvedHints) -> Lattice {
 
     func rewrite(_ edge: LatticeEdge) -> LatticeEdge {
         let span = edge.to - edge.from
-        let exact = hints.words.first { $0.characters.count == span && matchesAt($0, characters, edge.from) }
+        let exact = hints.words.first {
+            $0.characters.count == span && matchesAt($0, characters, edge.from)
+        }
         var reading = exact?.reading ?? edge.reading
         var isChanged = exact != nil
 
