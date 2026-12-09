@@ -9,7 +9,9 @@ struct ScriptTests {
     func roundTrip() throws {
         let url = BundledData.directory.appendingPathComponent("script.map")
         let text = try String(contentsOf: url, encoding: .utf8)
-        #expect(writeScriptTables(ScriptTables(text: text)).unicodeScalars.elementsEqual(text.unicodeScalars))
+        #expect(
+            writeScriptTables(ScriptTables(text: text)).unicodeScalars.elementsEqual(
+                text.unicodeScalars))
     }
 
     @Test("Tables loaded once can be shared between tasks")
@@ -34,7 +36,9 @@ struct ScriptTests {
         let tables = ScriptTables(text: "t\t六\t陸\nh\t六\n")
         #expect(tables.toTraditional["六"] != nil)
         #expect(tables.toTraditional["\u{F9D1}"] == nil)
-        #expect(tables.toTraditional.convertCharacter("\u{F9D1}", nil).unicodeScalars.elementsEqual("\u{F9D1}".unicodeScalars))
+        #expect(
+            tables.toTraditional.convertCharacter("\u{F9D1}", nil).unicodeScalars.elementsEqual(
+                "\u{F9D1}".unicodeScalars))
         #expect(!tables.hansOnly.contains("\u{F9D1}"))
     }
 

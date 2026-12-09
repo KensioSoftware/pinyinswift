@@ -73,17 +73,20 @@ enum ConformanceRunners {
         "toScript": { args, dictionary in
             .string(
                 try require(dictionary).toScript(
-                    try string(args, 0), tables: try scriptTables.get(), options: try scriptOptions(args, 1)))
+                    try string(args, 0), tables: try scriptTables.get(),
+                    options: try scriptOptions(args, 1)))
         },
         "toScript-words": { args, dictionary in
             .string(
                 try require(dictionary).toScript(
-                    try string(args, 0), tables: try scriptTables.get(), options: try scriptOptions(args, 1)))
+                    try string(args, 0), tables: try scriptTables.get(),
+                    options: try scriptOptions(args, 1)))
         },
         "toScriptPieces": { args, dictionary in
             JSONValue(
                 try require(dictionary).toScriptPieces(
-                    try string(args, 0), tables: try scriptTables.get(), options: try scriptOptions(args, 1)))
+                    try string(args, 0), tables: try scriptTables.get(),
+                    options: try scriptOptions(args, 1)))
         },
     ]
 

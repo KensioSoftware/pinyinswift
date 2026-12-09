@@ -13,7 +13,9 @@ struct ReadScriptTables {
 /// Split UTF-8 bytes at an ASCII separator, as JavaScript's `split` does:
 /// every separator cuts, so empty pieces are kept. The separators are ASCII,
 /// so a cut never falls inside a character.
-private func splitBytes(_ bytes: ArraySlice<UInt8>, _ separator: Unicode.Scalar) -> [ArraySlice<UInt8>] {
+private func splitBytes(
+    _ bytes: ArraySlice<UInt8>, _ separator: Unicode.Scalar
+) -> [ArraySlice<UInt8>] {
     bytes.split(separator: UInt8(separator.value), omittingEmptySubsequences: false)
 }
 
@@ -23,7 +25,9 @@ private func text(_ bytes: ArraySlice<UInt8>) -> String {
 }
 
 /// Read one character table line into its conversion.
-private func readConversion(_ to: String, _ readings: ArraySlice<UInt8>, _ also: String) -> CharacterConversion {
+private func readConversion(
+    _ to: String, _ readings: ArraySlice<UInt8>, _ also: String
+) -> CharacterConversion {
     let pairs = readings.isEmpty ? [] : splitBytes(readings, scriptReading)
     var byReading: [ReadingForm] = []
     for pair in pairs {
@@ -41,7 +45,8 @@ private func readConversion(_ to: String, _ readings: ArraySlice<UInt8>, _ also:
             byReading.append(ReadingForm(reading: key, form: form))
         }
     }
-    return CharacterConversion(to: to, byReading: byReading, also: also.isEmpty ? [] : toCharacters(also))
+    return CharacterConversion(
+        to: to, byReading: byReading, also: also.isEmpty ? [] : toCharacters(also))
 }
 
 /// Read the tables from the text of `script.map`.
