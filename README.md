@@ -8,12 +8,13 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 
 ## Status
 
-The syllable and tone layer, the dictionary, segmentation, conversion and
-script conversion are ported, and pass their conformance suites
+The syllable and tone layer, the dictionary, segmentation, conversion, script
+conversion and the transcriptions are ported, and pass their conformance suites
 (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`, `toneFromMarks`,
 `splitSyllables`, `convert*`, `convertGreedily`, `segment`, `toScript`,
-`toScript-words` and `toScriptPieces`). The output formats, transcriptions, the
-numeral API, matching, checking and candidates are still to come.
+`toScript-words`, `toScriptPieces`, the `write` and `read` suites of the five
+transcriptions, `toTranscription` and `convertToWadeGiles`). The output
+formats, the numeral API, matching, checking and candidates are still to come.
 
 ```swift
 import PinyinSwift
@@ -37,10 +38,24 @@ dictionary.toScript("面包里", tables: tables, options: ScriptOptions(to: .zhH
                                                   // "麪包裏"
 dictionary.toScript("乾隆皇帝", tables: tables)    // "乾隆皇帝" (乾 read qián)
 
+dictionary.toTranscription("你好", system: .bopomofo)
+                                                  // "ㄋㄧˇ ㄏㄠˇ"
+dictionary.convertToWadeGiles("我们去银行。")       // "Wo³-mên⁵ ch'ü⁴ yin²-hang²."
+dictionary.convertToWadeGiles("我们去银行。", options: ConvertOptions(notation: .plain))
+                                                  // "Wo-mên ch'ü yin-hang."
+
 readSyllable("jiù")                        // j + iou, tone 4
 writeSyllable(readSyllable("lv3")!)        // "lǚ"
 splitSyllables("Xī'ānshì")                 // ["Xī", "ān", "shì"]
 stripToneMarks("nǚ")                       // "nü"
+
+let jiu = readSyllable("jiù")!
+writeBopomofo(jiu)                         // "ㄐㄧㄡˋ"
+writeWadeGiles(jiu)                        // "chiu⁴"
+writeYale(jiu)                             // "jyòu"
+writeGwoyeu(jiu)                           // "jiow"
+writeIpa(jiu)                              // "tɕiou˥˩"
+readWadeGiles("hsüeh²")                    // [x + üe, tone 2]
 ```
 
 ## Installing
@@ -95,6 +110,11 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `toScriptPieces(dictionary, tables, text, options)` | `dictionary.toScriptPieces(text, tables:, options:)` |
 | `ScriptTarget` (`"zh-Hant-HK"`), `Script` (`"Hans"`), `Region` (`"HK"`) | `ScriptTarget.zhHantHK`, `Script.hans`, `Region.hk` |
 | `convertCharacter(table, character, syllable)` | `table.convertCharacter(character, syllable)` |
+| `toTranscription(convertPieces(dictionary, text, options), system.word, { capitals: system.capitals })` | `dictionary.toTranscription(text, system:, options:)` |
+| `convertToWadeGiles(dictionary, text, options)` | `dictionary.convertToWadeGiles(text, options:)` |
+| `TRANSCRIPTION_SYSTEMS`, `BOPOMOFO`, `WADE_GILES`, … | `transcriptionSystems`, `TranscriptionSystem.bopomofo`, `.wadeGiles`, … |
+| `TranscriptionSystemName` (`"wade-giles"`) | `TranscriptionSystemName.wadeGiles` |
+| `{ tones: "none" }`, `{ firstTone: "none" }` | `.plain`, as `ToneNotation.plain` |
 
 ## Text and offsets
 

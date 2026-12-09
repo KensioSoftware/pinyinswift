@@ -88,3 +88,43 @@ extension Unicode.Scalar {
         }
     }
 }
+
+extension String {
+    /// `text[index]`: the UTF-16 code unit at an offset, or `nil` outside the
+    /// string.
+    func jsCharacter(at index: Int) -> String? {
+        index >= 0 && index < utf16.count ? utf16Slice(index, index + 1) : nil
+    }
+
+    /// `indexOf(search)` over UTF-16 code units, or `nil` for -1.
+    func jsIndex(of search: String) -> Int? {
+        utf16.jsIndex(of: search.utf16)
+    }
+}
+
+extension String.UTF16View {
+    /// The first offset where `search` occurs, as `indexOf` finds it.
+    func jsIndex(of search: String.UTF16View) -> Int? {
+        let units = Array(self)
+        let needle = Array(search)
+        if needle.isEmpty {
+            return 0
+        }
+        guard needle.count <= units.count else {
+            return nil
+        }
+        for start in 0...(units.count - needle.count)
+        where units[start..<(start + needle.count)].elementsEqual(needle) {
+            return start
+        }
+        return nil
+    }
+}
+
+/// Whether `.` in a JavaScript regular expression refuses to match a scalar.
+func isLineTerminator(_ scalar: Unicode.Scalar) -> Bool {
+    switch scalar.value {
+    case 0x0A, 0x0D, 0x2028, 0x2029: true
+    default: false
+    }
+}

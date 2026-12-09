@@ -47,3 +47,24 @@ struct ReadmeScriptTests {
                 == ScriptChoice(from: "发", to: "髮", evidence: .reading, alternatives: ["發"]))
     }
 }
+
+@Suite("README transcription examples")
+struct ReadmeTranscriptionTests {
+    @Test("The transcription examples give what the README says")
+    func transcriptionExamples() throws {
+        let dictionary = try PinyinDictionary(tier: .standard)
+        #expect(dictionary.toTranscription("你好", system: .bopomofo) == "ㄋㄧˇ ㄏㄠˇ")
+        #expect(dictionary.convertToWadeGiles("我们去银行。") == "Wo³-mên⁵ ch'ü⁴ yin²-hang².")
+        #expect(
+            dictionary.convertToWadeGiles("我们去银行。", options: ConvertOptions(notation: .plain))
+                == "Wo-mên ch'ü yin-hang.")
+        let jiu = try #require(readSyllable("jiù"))
+        #expect(writeBopomofo(jiu) == "ㄐㄧㄡˋ")
+        #expect(writeWadeGiles(jiu) == "chiu⁴")
+        #expect(writeYale(jiu) == "jyòu")
+        #expect(writeGwoyeu(jiu) == "jiow")
+        #expect(writeIpa(jiu) == "tɕiou˥˩")
+        #expect(readWadeGiles("hsüeh²") == [Syllable(initial: .x, final: .üe, tone: .second)])
+        #expect(readBopomofo("ㄐㄧㄡˋ") == jiu)
+    }
+}

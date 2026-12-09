@@ -28,11 +28,35 @@ enum ConformanceRunners {
         "writeSyllable-none": { args, _ in
             .string(writeSyllable(try syllable(args, 0), notation: .plain))
         },
+        "writeWadeGiles": { args, _ in
+            .string(writeWadeGiles(try syllable(args, 0)))
+        },
+        "readWadeGiles": { args, _ in
+            .array(readWadeGiles(try string(args, 0)).map { JSONValue($0) })
+        },
         "readSyllable": { args, _ in
             JSONValue(readSyllable(try string(args, 0)))
         },
         "readSyllable-numbers": { args, _ in
             JSONValue(readSyllable(try string(args, 0)))
+        },
+        "writeGwoyeu": { args, _ in
+            .string(writeGwoyeu(try syllable(args, 0)))
+        },
+        "readGwoyeu": { args, _ in
+            .array(readGwoyeu(try string(args, 0)).map { JSONValue($0) })
+        },
+        "writeYale": { args, _ in
+            .string(writeYale(try syllable(args, 0)))
+        },
+        "readYale": { args, _ in
+            .array(readYale(try string(args, 0)).map { JSONValue($0) })
+        },
+        "writeIpa": { args, _ in
+            .string(writeIpa(try syllable(args, 0)))
+        },
+        "readIpa": { args, _ in
+            .array(readIpa(try string(args, 0)).map { JSONValue($0) })
         },
         "stripToneMarks": { args, _ in
             .string(stripToneMarks(try string(args, 0)))
@@ -42,6 +66,24 @@ enum ConformanceRunners {
         },
         "splitSyllables": { args, _ in
             JSONValue(splitSyllables(try string(args, 0)))
+        },
+        "writeBopomofo": { args, _ in
+            .string(writeBopomofo(try syllable(args, 0)))
+        },
+        "readBopomofo": { args, _ in
+            JSONValue(readBopomofo(try string(args, 0)))
+        },
+        "convertToWadeGiles": { args, dictionary in
+            .string(
+                try require(dictionary).convertToWadeGiles(
+                    try string(args, 0), options: try options(args, 1)))
+        },
+        "toTranscription": { args, dictionary in
+            guard let system = transcriptionSystemNamed(try string(args, 1)) else {
+                throw ArgumentError(expected: "a transcription system's name", at: 1)
+            }
+            return .string(
+                try require(dictionary).toTranscription(try string(args, 0), system: system))
         },
         "convert": { args, dictionary in
             .string(
