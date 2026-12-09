@@ -19,8 +19,14 @@ struct ConformanceTests {
         (try? ConformanceFile.shared.get().suites.map(\.name)) ?? []
     }
 
+    /// The ported suites whose dictionary tier can be loaded.
     static var portedSuiteNames: [String] {
-        suiteNames.filter { ConformanceRunners.bySuite[$0] != nil }
+        suites.filter { ConformanceRunners.bySuite[$0.name] != nil && TestDictionaries.hasTier($0.tier) }
+            .map(\.name)
+    }
+
+    static var suites: [ConformanceSuite] {
+        (try? ConformanceFile.shared.get().suites) ?? []
     }
 
     @Test("The conformance file is the pinned version's")
@@ -46,17 +52,35 @@ struct ConformanceTests {
         }
     }
 
+    /// The ported suites need the dictionary tier they name. `full` is not
+    /// bundled, and `scripts/fetch-data.sh` writes it to `.pinyinjs/data`.
+    @Test("Ported suites whose tier is missing")
+    func suitesWithoutData() throws {
+        let missing = Self.suites.filter {
+            ConformanceRunners.bySuite[$0.name] != nil && !TestDictionaries.hasTier($0.tier)
+        }
+        if !missing.isEmpty {
+            let tiers = Set(missing.compactMap(\.tier)).sorted().joined(separator: ", ")
+            try skip(
+                "\(missing.count) suites need the \(tiers) tier, which is not in "
+                    + "\(TestDictionaries.dataDirectory.path). Run scripts/fetch-data.sh to fetch it: "
+                    + missing.map(\.name).joined(separator: ", ")
+            )
+        }
+    }
+
     @Test("Suite", arguments: portedSuiteNames)
     func suite(_ name: String) throws {
         let file = try ConformanceFile.shared.get()
         let suite = try #require(file.suites.first { $0.name == name })
         let run = try #require(ConformanceRunners.bySuite[name])
+        let dictionary = try suite.tier.map { try TestDictionaries.dictionary($0) }
 
         var differences = 0
         for (index, testCase) in suite.cases.enumerated() {
             let actual: JSONValue
             do {
-                actual = try run(testCase.args)
+                actual = try run(testCase.args, dictionary)
             } catch {
                 differences += 1
                 if differences <= Self.reportedDifferences {
