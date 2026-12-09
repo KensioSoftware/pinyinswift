@@ -2,7 +2,11 @@ import PinyinSwift
 
 /// Runs one case of a suite: the case's arguments in, the Swift result out as
 /// the JSON pinyinjs would have written.
-typealias ConformanceRunner = @Sendable ([JSONValue]) throws -> JSONValue
+///
+/// A suite that names a tier is given that tier's dictionary. The others are
+/// given `nil`.
+typealias ConformanceRunner = @Sendable (_ args: [JSONValue], _ dictionary: PinyinDictionary?)
+    throws -> JSONValue
 
 /// The Swift call behind each ported suite, by suite name.
 ///
@@ -11,34 +15,147 @@ typealias ConformanceRunner = @Sendable ([JSONValue]) throws -> JSONValue
 /// `unicodeScalars`.
 enum ConformanceRunners {
     static let bySuite: [String: ConformanceRunner] = [
-        "writeSyllable-marks": { args in
+        "writeSyllable-marks": { args, _ in
             .string(writeSyllable(try syllable(args, 0), notation: .marks))
         },
-        "writeSyllable-numbers": { args in
+        "writeSyllable-numbers": { args, _ in
             .string(writeSyllable(try syllable(args, 0), notation: .numbers))
         },
-        "writeSyllable-superscript": { args in
+        "writeSyllable-superscript": { args, _ in
             .string(writeSyllable(try syllable(args, 0), notation: .superscript))
         },
-        "writeSyllable-none": { args in
+        "writeSyllable-none": { args, _ in
             .string(writeSyllable(try syllable(args, 0), notation: .plain))
         },
-        "readSyllable": { args in
+        "readSyllable": { args, _ in
             JSONValue(readSyllable(try string(args, 0)))
         },
-        "readSyllable-numbers": { args in
+        "readSyllable-numbers": { args, _ in
             JSONValue(readSyllable(try string(args, 0)))
         },
-        "stripToneMarks": { args in
+        "stripToneMarks": { args, _ in
             .string(stripToneMarks(try string(args, 0)))
         },
-        "toneFromMarks": { args in
+        "toneFromMarks": { args, _ in
             JSONValue(toneFromMarks(try string(args, 0))?.rawValue)
         },
-        "splitSyllables": { args in
+        "splitSyllables": { args, _ in
             JSONValue(splitSyllables(try string(args, 0)))
         },
+        "convert": { args, dictionary in
+            .string(try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
+        },
+        "convert-core": { args, dictionary in
+            .string(try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
+        },
+        "convert-standard": { args, dictionary in
+            .string(try require(dictionary).convert(try string(args, 0), options: try options(args, 1)))
+        },
+        "convert-words-core": { args, dictionary in
+            .string(try require(dictionary).convert(try string(args, 0)))
+        },
+        "convert-words-standard": { args, dictionary in
+            .string(try require(dictionary).convert(try string(args, 0)))
+        },
+        "convert-words-full": { args, dictionary in
+            .string(try require(dictionary).convert(try string(args, 0)))
+        },
+        "convertGreedily": { args, dictionary in
+            .string(try require(dictionary).convertGreedily(try string(args, 0)))
+        },
+        "segment": { args, dictionary in
+            .array(try require(dictionary).segment(try string(args, 0)).map(JSONValue.init))
+        },
     ]
+
+    static func require(_ dictionary: PinyinDictionary?) throws -> PinyinDictionary {
+        guard let dictionary else {
+            throw ArgumentError(expected: "a suite with a tier", at: -1)
+        }
+        return dictionary
+    }
+
+    /// A `ConvertOptions` from its JSON form in pinyinjs, or the defaults
+    /// where the argument is absent.
+    static func options(_ args: [JSONValue], _ index: Int) throws -> ConvertOptions {
+        guard index < args.count else {
+            return ConvertOptions()
+        }
+        guard case .object(let fields) = args[index] else {
+            throw ArgumentError(expected: "an options object", at: index)
+        }
+        var options = ConvertOptions()
+        for (key, value) in fields {
+            switch key {
+            case "locale":
+                options.locale = try enumValue(value, index)
+            case "notation":
+                options.notation = try enumValue(value, index)
+            case "apostrophe":
+                options.apostrophe = try enumValue(value, index)
+            case "capitals":
+                options.capitals = try enumValue(value, index)
+            case "punctuation":
+                options.punctuation = try enumValue(value, index)
+            case "numbers":
+                options.numbers = try enumValue(value, index)
+            case "grouping":
+                guard let flag = value.boolValue else {
+                    throw ArgumentError(expected: "a boolean grouping", at: index)
+                }
+                options.grouping = flag
+            case "sandhi":
+                if let yiBu = value["yiBu"]?.boolValue {
+                    options.sandhi.yiBu = yiBu
+                }
+                if let thirdTone = value["thirdTone"]?.boolValue {
+                    options.sandhi.thirdTone = thirdTone
+                }
+            case "readings":
+                options.readings = try hints(value, index)
+            default:
+                throw ArgumentError(expected: "a known option, not \(key)", at: index)
+            }
+        }
+        return options
+    }
+
+    /// Reading hints from either of pinyinjs's forms: a record of words to
+    /// readings, or a list of `{ word, reading }` and `{ at, reading }`.
+    static func hints(_ value: JSONValue, _ index: Int) throws -> [ReadingHint] {
+        switch value {
+        case .object(let record):
+            return try record.keys.sorted().map { word in
+                guard let reading = record[word]?.stringValue else {
+                    throw ArgumentError(expected: "a reading for \(word)", at: index)
+                }
+                return try ReadingHint(word: word, reading: reading)
+            }
+        case .array(let list):
+            return try list.map { hint in
+                guard let reading = hint["reading"]?.stringValue else {
+                    throw ArgumentError(expected: "a hint with a reading", at: index)
+                }
+                if let word = hint["word"]?.stringValue {
+                    return try ReadingHint(word: word, reading: reading)
+                }
+                guard let at = hint["at"]?.intValue else {
+                    throw ArgumentError(expected: "a hint with a word or a position", at: index)
+                }
+                return try ReadingHint(at: at, reading: reading)
+            }
+        default:
+            throw ArgumentError(expected: "reading hints", at: index)
+        }
+    }
+
+    static func enumValue<Value: RawRepresentable>(_ value: JSONValue, _ index: Int) throws -> Value
+    where Value.RawValue == String {
+        guard let text = value.stringValue, let parsed = Value(rawValue: text) else {
+            throw ArgumentError(expected: "one of the option's values, not \(value)", at: index)
+        }
+        return parsed
+    }
 
     static func string(_ args: [JSONValue], _ index: Int) throws -> String {
         guard index < args.count, let value = args[index].stringValue else {
@@ -87,6 +204,18 @@ extension Syllable {
 }
 
 extension JSONValue {
+    /// A segment as pinyinjs writes it.
+    init(_ segment: Segment) {
+        self = .object([
+            "text": .string(segment.text),
+            "at": JSONValue(segment.at),
+            "reading": .array(segment.reading.map { JSONValue($0) }),
+            "partOfSpeech": .string(segment.partOfSpeech),
+            "isProperNoun": .bool(segment.isProperNoun),
+            "isKnown": .bool(segment.isKnown),
+        ])
+    }
+
     /// A syllable as pinyinjs writes it.
     ///
     /// `tone` is always present, `null` when no tone was written. `erhua` and

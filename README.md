@@ -8,13 +8,25 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 
 ## Status
 
-The port has started. The syllable and tone layer is done, and it passes its
-conformance suites (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`,
-`toneFromMarks` and `splitSyllables`). Conversion, script conversion,
-transcriptions, numerals, matching, checking and candidates are still to come.
+The syllable and tone layer, the dictionary, segmentation and conversion are
+ported, and pass their conformance suites (`writeSyllable-*`, `readSyllable*`,
+`stripToneMarks`, `toneFromMarks`, `splitSyllables`, `convert*`,
+`convertGreedily` and `segment`). Script conversion, the output formats,
+transcriptions, the numeral API, matching, checking and candidates are still to
+come.
 
 ```swift
 import PinyinSwift
+
+let dictionary = try PinyinDictionary(tier: .standard)
+dictionary.convert("我们去银行。")                 // "Wǒmen qù yínháng."
+dictionary.convert("你好", options: ConvertOptions(notation: .numbers))
+                                                  // "ni3 hao3"
+dictionary.segment("你好")                         // 你 at 0, 好 at 1
+
+let hint = try ReadingHint(word: "太长", reading: "tài cháng")
+dictionary.convert("这篇文章不太长。", options: ConvertOptions(readings: [hint]))
+                                                  // "Zhè piān wénzhāng bú tài cháng."
 
 readSyllable("jiù")                        // j + iou, tone 4
 writeSyllable(readSyllable("lv3")!)        // "lǚ"
@@ -62,7 +74,20 @@ The code mirrors pinyinjs's runtime modules, one directory each under
 `orthography`, `script`, `search`, `syllable`, `tone` and `transcription`).
 pinyinjs's command line, its data build and its accuracy scoring are not
 ported. Public names follow pinyinjs's, so `readSyllable` in a conformance
-suite is `readSyllable` here.
+suite is `readSyllable` here. The exceptions are names that would clash with
+Swift or Foundation, and calls that take a dictionary, which are methods on it:
+
+| pinyinjs | pinyinswift |
+| --- | --- |
+| `Dictionary`, `loadDictionary(source, tier)` | `PinyinDictionary(tier:)`, `PinyinDictionary(tier:directory:)` |
+| `WordEntry` | `WordEntry` |
+| `Locale` (`"zh-CN"`, `"zh-TW"`) | `ChineseLocale` (`.zhCN`, `.zhTW`) |
+| `convert(dictionary, text, options)` | `dictionary.convert(text, options:)` |
+| `convertGreedily(dictionary, text, options)` | `dictionary.convertGreedily(text, options:)` |
+| `segment(dictionary, text)` | `dictionary.segment(text)` |
+| `ConvertOptions` (an object of optional fields) | `ConvertOptions` (a struct whose fields start at pinyinjs's defaults) |
+| `ReadingHints` (`{ word: reading }`, `{ word, reading }`, `{ at, reading }`) | `[ReadingHint]` (`ReadingHint(word:reading:)`, `ReadingHint(at:reading:)`) |
+| `ToneNotation` `"none"` | `ToneNotation.plain` |
 
 ## Text and offsets
 
@@ -75,8 +100,8 @@ Inside, pinyinjs works on JavaScript strings, which index UTF-16 code units and
 compare unit by unit. Swift's `String` counts grapheme clusters, and its `==`
 treats canonically equivalent strings as equal. The port cuts strings at UTF-16
 offsets where pinyinjs does (when it splits a run of pinyin into syllables, for
-example). The dictionary reader (still to come) has to compare keys by UTF-16
-unit, matching the order of the `.keys` files. The conformance tests compare
+example). The dictionary compares keys by UTF-16 code unit, which is the order
+of the `.keys` files. The conformance tests compare
 strings by Unicode scalar, which tells `ǎ` apart from `a` followed by a
 combining caron.
 
@@ -84,7 +109,23 @@ combining caron.
 
 The package bundles the `core` and `standard` tiers (about 1.6 MB) and the
 script tables. The `full` tier (9.4 MB) stays out of the bundle, and an app
-that wants it ships the files itself.
+that wants it ships the files itself and loads them with
+`PinyinDictionary(tier: .full, directory:)`.
+
+Loading a tier reads its three files and scans them for separators, and
+nothing more: each word's entry is decoded when a conversion first asks for it.
+A `PinyinDictionary` is immutable and `Sendable`, so load each tier once and
+share it. Loading checks `format` in `manifest.json`, and throws
+`DataError.unsupportedFormat` for data this package does not read.
+
+| Tier | Cold load | Memory |
+| --- | --- | --- |
+| `core` | 3 ms | 1.5 MB |
+| `standard` | 6 ms | 3.5 MB |
+| `full` | 26 ms | 19.5 MB |
+
+Measured on an Apple M5 Max with a release build: the time to construct the
+dictionary, and the growth in the process's physical footprint.
 
 [`scripts/fetch-data.sh`](scripts/fetch-data.sh) copies the pinned version's
 files into `Sources/PinyinSwift/Resources/data`, and the full tier and the
@@ -108,6 +149,9 @@ swift test
 
 The conformance test runs every ported suite and fails on any case that
 differs. The suites not ported yet show as one skipped test, with their names.
+The suites that run on the `full` tier read it from `.pinyinjs/data` (or the
+directory `PINYINSWIFT_DATA` names), and show as one skipped test if it is
+missing.
 
 ## Licence
 

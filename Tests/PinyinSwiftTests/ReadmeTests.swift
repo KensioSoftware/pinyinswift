@@ -11,4 +11,17 @@ struct ReadmeTests {
         #expect(splitSyllables("Xī'ānshì") == ["Xī", "ān", "shì"])
         #expect(stripToneMarks("nǚ") == "nü")
     }
+
+    @Test("The conversion examples give what the README says")
+    func conversionExamples() throws {
+        let dictionary = try PinyinDictionary(tier: .standard)
+        #expect(dictionary.convert("我们去银行。") == "Wǒmen qù yínháng.")
+        #expect(dictionary.convert("你好", options: ConvertOptions(notation: .numbers)) == "ni3 hao3")
+        #expect(dictionary.segment("你好").map(\.text) == ["你", "好"])
+        #expect(dictionary.segment("你好").map(\.at) == [0, 1])
+        let hint = try ReadingHint(word: "太长", reading: "tài cháng")
+        #expect(
+            dictionary.convert("这篇文章不太长。", options: ConvertOptions(readings: [hint]))
+                == "Zhè piān wénzhāng bú tài cháng.")
+    }
 }
