@@ -70,7 +70,47 @@ enum ConformanceRunners {
         "segment": { args, dictionary in
             .array(try require(dictionary).segment(try string(args, 0)).map(JSONValue.init))
         },
+        "toScript": { args, dictionary in
+            .string(
+                try require(dictionary).toScript(
+                    try string(args, 0), tables: try scriptTables.get(), options: try scriptOptions(args, 1)))
+        },
+        "toScript-words": { args, dictionary in
+            .string(
+                try require(dictionary).toScript(
+                    try string(args, 0), tables: try scriptTables.get(), options: try scriptOptions(args, 1)))
+        },
+        "toScriptPieces": { args, dictionary in
+            JSONValue(
+                try require(dictionary).toScriptPieces(
+                    try string(args, 0), tables: try scriptTables.get(), options: try scriptOptions(args, 1)))
+        },
     ]
+
+    /// The bundled script tables, loaded once.
+    static let scriptTables = Result { try ScriptTables() }
+
+    /// A `ScriptOptions` from its JSON form in pinyinjs.
+    static func scriptOptions(_ args: [JSONValue], _ index: Int) throws -> ScriptOptions {
+        guard index < args.count else {
+            return ScriptOptions()
+        }
+        guard case .object(let fields) = args[index] else {
+            throw ArgumentError(expected: "an options object", at: index)
+        }
+        var options = ScriptOptions()
+        for (key, value) in fields {
+            switch key {
+            case "to":
+                options.to = try enumValue(value, index)
+            case "from":
+                options.from = try enumValue(value, index) as Script
+            default:
+                throw ArgumentError(expected: "a known option, not \(key)", at: index)
+            }
+        }
+        return options
+    }
 
     static func require(_ dictionary: PinyinDictionary?) throws -> PinyinDictionary {
         guard let dictionary else {
@@ -208,6 +248,22 @@ extension Syllable {
 }
 
 extension JSONValue {
+    /// A script conversion as pinyinjs writes it.
+    init(_ conversion: ScriptConversion) {
+        self = .object([
+            "text": .string(conversion.text),
+            "choices": .array(
+                conversion.choices.map { choice in
+                    .object([
+                        "from": .string(choice.from),
+                        "to": .string(choice.to),
+                        "evidence": .string(choice.evidence.rawValue),
+                        "alternatives": .array(choice.alternatives.map { .string($0) }),
+                    ])
+                }),
+        ])
+    }
+
     /// A segment as pinyinjs writes it.
     init(_ segment: Segment) {
         self = .object([
