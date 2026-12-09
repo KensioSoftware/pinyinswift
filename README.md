@@ -51,8 +51,8 @@ It needs iOS 17, macOS 14, tvOS 17, watchOS 10 or visionOS 1, and Swift 6.
 ## How it follows pinyinjs
 
 pinyinswift pins one pinyinjs version in [`pinyinjs.json`](pinyinjs.json).
-It is currently **pinyinjs 1.11.8**. The data files and the conformance file
-both come from that version.
+It is currently **pinyinjs 1.12.0**. The data files and the conformance file
+both come from that version's GitHub Release.
 
 Each pinyinjs release publishes `conformance.json` (see pinyinjs's
 [`docs/conformance`](https://github.com/KensioSoftware/pinyinjs/tree/main/docs/conformance)).
@@ -61,13 +61,6 @@ suites. **Parity means passing every suite of the pinned version's file.** The
 file records behaviour. Where pinyinjs reads a word wrong, so does the file, and
 so should pinyinswift. A fix lands in pinyinjs first, and reaches this package
 when the pin moves and the newly failing cases are ported.
-
-Release 1.11.8 predates the conformance file, so `pinyinjs.json` also
-names the pinyinjs commit that writes it
-([KensioSoftware/pinyinjs#316](https://github.com/KensioSoftware/pinyinjs/pull/316)).
-That commit's data is 1.11.8's with a `format` field added to `manifest.json`.
-Once a release carries the assets, the pin drops the commit and takes them from
-the release.
 
 The code mirrors pinyinjs's runtime modules, one directory each under
 `Sources/PinyinSwift` (`decode`, `dictionary`, `format`, `grade`, `numerals`,
@@ -138,7 +131,7 @@ scripts/fetch-data.sh --checkout ../pinyinjs   # a local pinyinjs checkout
 scripts/fetch-data.sh --bundle-full            # also bundle the full tier
 ```
 
-Building pinyinjs at the pinned commit needs Node 22+ and pnpm.
+Building pinyinjs from source (`--ref` or `--checkout`) needs Node 22+ and pnpm.
 
 ## Tests
 

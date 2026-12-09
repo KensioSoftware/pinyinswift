@@ -8,7 +8,7 @@
 # Sources, in the order the script picks them when none is given:
 #
 #   --ref REF       Clone KensioSoftware/pinyinjs at REF, install it and write
-#                   the conformance file there. The default while pinyinjs.json
+#                   the conformance file there. The default when pinyinjs.json
 #                   has a "ref".
 #   --release       Download the assets of the GitHub Release v<version>. The
 #                   default once pinyinjs.json has no "ref".
