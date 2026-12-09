@@ -60,3 +60,11 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# pinyinswift
+#
+# Written by scripts/fetch-data.sh: the conformance file and the full tier for
+# the tests, and the full tier when it is bundled locally with --bundle-full.
+.pinyinjs/
+Sources/PinyinSwift/Resources/data/full.*
+.swiftpm/

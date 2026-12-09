@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "tiers": {
+    "core": {
+      "entries": 16974,
+      "keys": "core.keys",
+      "readings": "core.entries",
+      "frequencies": "core.freq",
+      "bytes": 221480,
+      "compressedBytes": 72029
+    },
+    "standard": {
+      "entries": 66974,
+      "keys": "standard.keys",
+      "readings": "standard.entries",
+      "frequencies": "standard.freq",
+      "bytes": 1419418,
+      "compressedBytes": 391193
+    },
+    "full": {
+      "entries": 461647,
+      "keys": "full.keys",
+      "readings": "full.entries",
+      "frequencies": "full.freq",
+      "bytes": 9389763,
+      "compressedBytes": 2453000
+    }
+  },
+  "counts": {
+    "file": "full.counts",
+    "tier": "full",
+    "keys": 723409,
+    "bytes": 767103,
+    "compressedBytes": 250523
+  },
+  "script": {
+    "file": "script.map",
+    "toTraditional": 5940,
+    "toSimplified": 6110,
+    "traditionalWords": 2579,
+    "simplifiedWords": 612,
+    "hansOnly": 5811,
+    "hantOnly": 5566,
+    "bytes": 294681,
+    "compressedBytes": 100979
+  },
+  "sources": [
+    "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip",
+    "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
+    "https://raw.githubusercontent.com/mozillazg/phrase-pinyin-data/master/large_pinyin.txt",
+    "https://raw.githubusercontent.com/fxsjy/jieba/master/jieba/dict.txt",
+    "https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/STCharacters.txt",
+    "https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/TSCharacters.txt",
+    "https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/TWVariants.txt",
+    "https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/HKVariants.txt",
+    "https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/download/dict_concised_2014_20260929.zip",
+    "https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/download/dict_revised_2015_20260929.zip"
+  ],
+  "rejected": 137
+}

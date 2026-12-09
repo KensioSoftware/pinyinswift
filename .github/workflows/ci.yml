@@ -1,0 +1,46 @@
+---
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Node and pnpm build pinyinjs at the pinned commit, until pinyinjs
+      # releases carry the conformance file as an asset.
+      - uses: pnpm/action-setup@v6.1.0
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+      - run: scripts/fetch-data.sh
+      # The bundled data is committed, so it has to be the pinned version's.
+      - name: Check the bundled data matches the pin
+        run: git diff --exit-code --stat -- Sources/PinyinSwift/Resources/data
+      - run: swift build
+      - run: swift test
+      - name: Build for iOS
+        run: xcodebuild build -quiet -scheme PinyinSwift -destination generic/platform=iOS
