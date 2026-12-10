@@ -90,33 +90,23 @@ jobs:
       # Temporary: find what stalls the optimised build on Xcode 26.6.
       - name: Diagnose the release build
         if: matrix.configuration == 'release'
-        timeout-minutes: 25
+        timeout-minutes: 10
         run: |
-          phase() {
-            local name=$1
-            shift
-            (sleep 240; for pid in $(pgrep swift-frontend); do
-              sample "$pid" 5 -file "/tmp/sample-$name-$pid.txt" >/dev/null 2>&1
-            done) &
-            local sampler=$!
-            local start=$SECONDS
-            if perl -e 'alarm 540; exec @ARGV' "$@"; then
-              echo "$name built in $((SECONDS - start)) s"
-            else
-              echo "$name stopped after $((SECONDS - start)) s"
-            fi
-            kill "$sampler" 2>/dev/null || true
-            pkill swift-frontend || true
-          }
-          flags=(-Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete)
-          phase library swift build -c release --target PinyinSwift "${flags[@]}"
-          phase tests swift build -c release --build-tests "${flags[@]}"
-          for f in /tmp/sample-*.txt; do
-            [ -f "$f" ] || continue
-            echo "== $f"
-            grep -oE "swift::[A-Za-z_:]+|[A-Za-z]+Pass[A-Za-z]*|[$]s[0-9A-Za-z_]+" "$f" \
-              | sort | uniq -c | sort -rn | head -60
-          done
+          start=$SECONDS
+          status=0
+          perl -e 'alarm 300; exec @ARGV' swift build -c release --target PinyinSwift \
+            -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete \
+            -Xswiftc -Xllvm -Xswiftc -sil-print-pass-name > /tmp/build.log 2>&1 || status=$?
+          echo "library build ended with $status after $((SECONDS - start)) s"
+          pkill swift-frontend || true
+          grep -c "Run #" /tmp/build.log || true
+          echo "== last passes"
+          grep "Run #" /tmp/build.log | tail -25 | cut -c1-400
+          echo "== functions in the last 5000 passes"
+          grep "Run #" /tmp/build.log | tail -5000 | sed 's/.*Function: //' \
+            | sort | uniq -c | sort -rn | head -15 | cut -c1-400
+          grep -v "Run #" /tmp/build.log | tail -20
+          exit "$status"
       - run: >-
           swift test -c ${{ matrix.configuration }}
           -Xswiftc -warnings-as-errors
