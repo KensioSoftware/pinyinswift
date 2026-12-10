@@ -11,10 +11,14 @@ typealias ConformanceRunner =
 
 /// The Swift call behind each ported suite, by suite name.
 ///
-/// A suite missing from here is reported as skipped. Positions in outputs
+/// A suite missing from here and from ``excluded`` is reported as unported. Positions in outputs
 /// count Unicode code points, the same unit as indices into a Swift string's
 /// `unicodeScalars`.
 enum ConformanceRunners {
+    /// The suites of pinyinjs features that pinyinswift leaves out on purpose.
+    /// The README's Scope section gives the reasons.
+    static let excluded: Set<String> = ["slug", "convertToHtml"]
+
     static let bySuite: [String: ConformanceRunner] = [
         "writeSyllable-marks": { args, _ in
             .string(writeSyllable(try syllable(args, 0), notation: .marks))

@@ -13,8 +13,9 @@ conversion and the transcriptions are ported, and pass their conformance suites
 (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`, `toneFromMarks`,
 `splitSyllables`, `convert*`, `convertGreedily`, `segment`, `toScript`,
 `toScript-words`, `toScriptPieces`, the `write` and `read` suites of the five
-transcriptions, `toTranscription` and `convertToWadeGiles`). The output
-formats, the numeral API, matching, checking and candidates are still to come.
+transcriptions, `toTranscription` and `convertToWadeGiles`). The numeral API,
+matching, checking and candidates are still to come. [Scope](#scope) lists what
+is planned and what is left out.
 
 ```swift
 import PinyinSwift
@@ -58,6 +59,42 @@ writeIpa(jiu)                              // "tɕiou˥˩"
 readWadeGiles("hsüeh²")                    // [x + üe, tone 2]
 ```
 
+## Scope
+
+pinyinswift ports the parts of pinyinjs that an app on an Apple platform calls.
+
+These are ported:
+
+- syllables and tones (`readSyllable`, `writeSyllable`, `splitSyllables`,
+  `stripToneMarks` and `toneFromMarks`)
+- the dictionary, `segment`, `convert` and `convertGreedily`
+- script conversion (`toScript` and `toScriptPieces`)
+- the decoder (the lattice, the Viterbi search and the edge rules), whose types
+  stay `internal` behind `convert`
+- the transcriptions (Bopomofo, Wade-Giles, Yale, Gwoyeu Romatzyh and IPA),
+  `toTranscription` and `convertToWadeGiles`
+
+These are planned, in this order:
+
+1. the numerals (`numeralHanzi`, `readNumeral`, `percentHanzi` and
+   `fractionHanzi`)
+2. `match` and `check`
+3. `candidates` and `homophonesOf`
+
+These are left out on purpose:
+
+- `slug` makes URL path segments for a website. An app has no pages to name.
+- `convertToHtml` writes `<ruby>` markup. A Swift app renders ruby text with
+  Core Text or SwiftUI. A native helper for annotated text could come later.
+- The data build (`mergeSources`, `buildWordCounts`, `buildScriptTables`,
+  `BuildAssertion` and the source parsers). pinyinswift reads the files that a
+  pinyinjs release publishes.
+- The command line and the accuracy tooling. They serve pinyinjs's own
+  development, and run under Node.
+
+The conformance tests report the `slug` and `convertToHtml` suites as excluded,
+apart from the suites still to port.
+
 ## Installing
 
 Add the package with Swift Package Manager.
@@ -89,8 +126,7 @@ when the pin moves and the newly failing cases are ported.
 The code mirrors pinyinjs's runtime modules, one directory each under
 `Sources/PinyinSwift` (`decode`, `dictionary`, `format`, `grade`, `numerals`,
 `orthography`, `script`, `search`, `syllable`, `tone` and `transcription`).
-pinyinjs's command line, its data build and its accuracy scoring are not
-ported. Public names follow pinyinjs's, so `readSyllable` in a conformance
+[Scope](#scope) lists the modules left out. Public names follow pinyinjs's, so `readSyllable` in a conformance
 suite is `readSyllable` here. The exceptions are names that would clash with
 Swift or Foundation, and calls that take a dictionary, which are methods on it:
 
@@ -182,7 +218,8 @@ swift test
 ```
 
 The conformance test runs every ported suite and fails on any case that
-differs. The suites not ported yet show as one skipped test, with their names.
+differs. The suites not ported yet show as one skipped test, with their names. The
+excluded suites (see [Scope](#scope)) show as another.
 The suites that run on the `full` tier read it from `.pinyinjs/data` (or the
 directory `PINYINSWIFT_DATA` names), and show as one skipped test if it is
 missing.
