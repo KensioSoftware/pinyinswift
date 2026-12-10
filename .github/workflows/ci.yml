@@ -92,14 +92,16 @@ jobs:
         if: matrix.configuration == 'release'
         timeout-minutes: 10
         run: |
+          set +e +o pipefail
           start=$SECONDS
-          status=0
-          perl -e 'alarm 300; exec @ARGV' swift build -c release --target PinyinSwift \
+          (sleep 300; pkill -INT swift-frontend) &
+          swift build -c release --target PinyinSwift \
             -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete \
-            -Xswiftc -Xllvm -Xswiftc -sil-print-pass-name > /tmp/build.log 2>&1 || status=$?
+            -Xswiftc -Xllvm -Xswiftc -sil-print-pass-name > /tmp/build.log 2>&1
+          status=$?
           echo "library build ended with $status after $((SECONDS - start)) s"
-          pkill swift-frontend || true
-          grep -c "Run #" /tmp/build.log || true
+          ls -l /tmp/build.log
+          grep -c "Run #" /tmp/build.log
           echo "== last passes"
           grep "Run #" /tmp/build.log | tail -25 | cut -c1-400
           echo "== functions in the last 5000 passes"
