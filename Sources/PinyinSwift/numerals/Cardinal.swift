@@ -1,7 +1,7 @@
 // The port of pinyinjs's src/numerals/cardinal.ts.
 
 /// Where a lone 2 multiplying 千, 万 or 亿 is written 两 rather than 二.
-enum CardinalLiang: String, Hashable, Sendable {
+public enum CardinalLiang: String, CaseIterable, Hashable, Sendable {
     /// 2,000 是两千, 12,000 是一万两千, 22,000 是两万两千. The default.
     case always
     /// 两 only where the 2 opens the number, so 12,000 是一万二千.
@@ -11,17 +11,17 @@ enum CardinalLiang: String, Hashable, Sendable {
 }
 
 /// How a cardinal is written where the language offers a choice.
-struct CardinalOptions: Hashable, Sendable {
+public struct CardinalOptions: Hashable, Sendable {
     /// Where a lone 2 multiplying 千, 万 or 亿 is written 两. Defaults to
     /// `always`. It never touches a 2 that is not a multiplier of a big unit:
     /// 12 is 十二, 20 is 二十, 200 is 二百 and 120,000 is 十二万.
-    var liang: CardinalLiang?
+    public var liang: CardinalLiang
     /// Whether the number stands immediately in front of something it counts,
     /// which makes a lone 2 两: 两个西瓜. Off by default; `liang: .never`
     /// still overrides it.
-    var counts: Bool?
+    public var counts: Bool
 
-    init(liang: CardinalLiang? = nil, counts: Bool? = nil) {
+    public init(liang: CardinalLiang = .always, counts: Bool = false) {
         self.liang = liang
         self.counts = counts
     }
@@ -29,8 +29,9 @@ struct CardinalOptions: Hashable, Sendable {
 
 /// What `cardinalHanzi` throws for a value it cannot write, as pinyinjs throws
 /// a `RangeError`.
-struct CardinalRangeError: Error, Hashable, Sendable {
-    let message: String
+public struct CardinalRangeError: Error, Hashable, Sendable {
+    /// What was wrong with the value, as pinyinjs words it.
+    public let message: String
 }
 
 /// The places inside one group of four digits, largest first.
@@ -45,7 +46,7 @@ private let groupDigits = 4
 /// The largest number this can write, being four groups of four digits.
 ///
 /// `10 ** 16 - 1` in JavaScript, a double that rounds to 10^16.
-let largestCardinal: Double = 1e16 - 1
+public let largestCardinal: Double = 1e16 - 1
 
 /// The digit characters, indexable by value.
 private let digitList: [String] = toCharacters(digitCharacters)
@@ -122,16 +123,17 @@ private func isSafeInteger(_ value: Double) -> Bool {
 ///
 /// Throws `CardinalRangeError` for a negative, a fraction, or anything above
 /// 10^16.
-func cardinalHanzi(_ value: Double, _ options: CardinalOptions = CardinalOptions()) throws -> String
-{
+public func cardinalHanzi(
+    _ value: Double, options: CardinalOptions = CardinalOptions()
+) throws(CardinalRangeError) -> String {
     if !isSafeInteger(value) || value < 0 || value > largestCardinal {
         throw CardinalRangeError(message: "not a writable whole number: \(value.numeralText)")
     }
     if value == 0 {
         return "零"
     }
-    let liang = options.liang ?? .always
-    let counts = options.counts ?? false
+    let liang = options.liang
+    let counts = options.counts
     // A lone 2 counting something is 两 and nothing else: 两个西瓜.
     if value == 2 && counts && isLiang(liang, true) {
         return "两"

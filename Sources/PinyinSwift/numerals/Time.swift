@@ -16,8 +16,8 @@ private let liangHour: Double = 2
 func timeHanzi(_ hours: Double, _ minutes: Double, _ options: NumeralOptions) -> String? {
     var counted = options
     counted.style = .cardinal
-    let hour = hours == liangHour ? "两" : numeralHanzi(hours, counted)
-    let minute = minutes == 0 ? "" : numeralHanzi(minutes, counted)
+    let hour = hours == liangHour ? "两" : numeralHanzi(hours, options: counted)
+    let minute = minutes == 0 ? "" : numeralHanzi(minutes, options: counted)
     guard let hour, let minute else {
         return nil
     }
@@ -61,7 +61,7 @@ func readTime(_ text: String, _ from: Int, _ options: NumeralOptions) -> Numeral
         return nil
     }
     let hanzi = timeHanzi(hourValue, minuteValue, options)
-    let reading = hanzi == nil ? nil : readNumeralHanzi(hanzi!, options)
+    let reading = hanzi == nil ? nil : readNumeralHanzi(hanzi!, options: options)
     guard let hanzi, let reading else {
         return nil
     }

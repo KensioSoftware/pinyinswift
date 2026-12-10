@@ -134,7 +134,55 @@ enum ConformanceRunners {
                     try string(args, 0), tables: try scriptTables.get(),
                     options: try scriptOptions(args, 1)))
         },
+        "numeralHanzi": { args, _ in
+            JSONValue(numeralHanzi(try string(args, 0), options: try numeralOptions(args, 1)))
+        },
+        "readNumeral": { args, _ in
+            let reading = readNumeral(try string(args, 0), options: try numeralOptions(args, 1))
+            return reading.map { .array($0.map { JSONValue($0) }) } ?? .null
+        },
+        "percentHanzi": { args, _ in
+            JSONValue(percentHanzi(try string(args, 0), options: try numeralOptions(args, 1)))
+        },
+        "fractionHanzi": { args, _ in
+            JSONValue(
+                fractionHanzi(
+                    try string(args, 0), try string(args, 1), options: try numeralOptions(args, 2)))
+        },
     ]
+
+    /// A `NumeralOptions` from its JSON form in pinyinjs.
+    static func numeralOptions(_ args: [JSONValue], _ index: Int) throws -> NumeralOptions {
+        guard index < args.count else {
+            return NumeralOptions()
+        }
+        guard case .object(let fields) = args[index] else {
+            throw ArgumentError(expected: "an options object", at: index)
+        }
+        var options = NumeralOptions()
+        for (key, value) in fields {
+            switch key {
+            case "liang":
+                options.liang = try enumValue(value, index)
+            case "style":
+                options.style = try enumValue(value, index)
+            case "zero":
+                options.zero = try enumValue(value, index)
+            case "counts", "yao":
+                guard let flag = value.boolValue else {
+                    throw ArgumentError(expected: "a boolean \(key)", at: index)
+                }
+                if key == "counts" {
+                    options.counts = flag
+                } else {
+                    options.yao = flag
+                }
+            default:
+                throw ArgumentError(expected: "a known option, not \(key)", at: index)
+            }
+        }
+        return options
+    }
 
     /// The bundled script tables, loaded once.
     static let scriptTables = Result { try ScriptTables() }

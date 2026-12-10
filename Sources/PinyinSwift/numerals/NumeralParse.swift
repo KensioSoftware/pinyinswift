@@ -3,22 +3,24 @@
 // Taking a number apart into the pieces 汉字 are written from: a sign, a whole
 // part and a fraction, plus the digit-at-a-time reading both use.
 
-/// A value pinyinjs's `string | number` numeral functions accept.
+/// A value the numeral functions accept: a `String`, a `Double` or an `Int`.
 ///
-/// `numeralText` is what `String(value)` gives in JavaScript, which is the
-/// first thing every one of them does with the value.
-protocol NumeralValue: Sendable {
+/// A string is read as written, so it keeps digits a double would lose: "0.10"
+/// is 零点一零, and a string of 20 digits can still be read in the `digits`
+/// style.
+public protocol NumeralValue: Sendable {
+    /// The number as text, written as JavaScript's `String(value)` writes it.
     var numeralText: String { get }
 }
 
 extension String: NumeralValue {
-    var numeralText: String {
+    public var numeralText: String {
         self
     }
 }
 
 extension Double: NumeralValue {
-    var numeralText: String {
+    public var numeralText: String {
         jsNumberString(self)
     }
 }
@@ -26,7 +28,7 @@ extension Double: NumeralValue {
 extension Int: NumeralValue {
     /// The text of the JavaScript number this would be, so an `Int` beyond
     /// 2^53 loses precision as it would there.
-    var numeralText: String {
+    public var numeralText: String {
         jsNumberString(Double(self))
     }
 }

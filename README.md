@@ -9,12 +9,13 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 ## Status
 
 The syllable and tone layer, the dictionary, segmentation, conversion, script
-conversion and the transcriptions are ported, and pass their conformance suites
-(`writeSyllable-*`, `readSyllable*`, `stripToneMarks`, `toneFromMarks`,
-`splitSyllables`, `convert*`, `convertGreedily`, `segment`, `toScript`,
-`toScript-words`, `toScriptPieces`, the `write` and `read` suites of the five
-transcriptions, `toTranscription` and `convertToWadeGiles`). The numeral API,
-matching, checking and candidates are still to come. [Scope](#scope) lists what
+conversion, the transcriptions and the numerals are ported, and pass their
+conformance suites (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`,
+`toneFromMarks`, `splitSyllables`, `convert*`, `convertGreedily`, `segment`,
+`toScript`, `toScript-words`, `toScriptPieces`, the `write` and `read` suites of
+the five transcriptions, `toTranscription`, `convertToWadeGiles`,
+`numeralHanzi`, `readNumeral`, `percentHanzi` and `fractionHanzi`). Matching,
+checking and candidates are still to come. [Scope](#scope) lists what
 is planned and what is left out.
 
 ```swift
@@ -57,6 +58,16 @@ writeYale(jiu)                             // "jyòu"
 writeGwoyeu(jiu)                           // "jiow"
 writeIpa(jiu)                              // "tɕiou˥˩"
 readWadeGiles("hsüeh²")                    // [x + üe, tone 2]
+
+numeralHanzi(2026)                         // "两千零二十六"
+numeralHanzi("2026", options: NumeralOptions(style: .digits))
+                                           // "二〇二六"
+numeralHanzi(2, options: NumeralOptions(counts: true))
+                                           // "两"
+percentHanzi(95)                           // "百分之九十五"
+fractionHanzi(3, 4)                        // "四分之三"
+readNumeral("110", options: NumeralOptions(style: .digits, yao: true))
+                                           // yāo yāo líng
 ```
 
 ## Scope
@@ -73,13 +84,13 @@ These are ported:
   stay `internal` behind `convert`
 - the transcriptions (Bopomofo, Wade-Giles, Yale, Gwoyeu Romatzyh and IPA),
   `toTranscription` and `convertToWadeGiles`
+- the numerals (`numeralHanzi`, `readNumeral`, `readNumeralHanzi`,
+  `percentHanzi`, `fractionHanzi` and `cardinalHanzi`)
 
 These are planned, in this order:
 
-1. the numerals (`numeralHanzi`, `readNumeral`, `percentHanzi` and
-   `fractionHanzi`)
-2. `match` and `check`
-3. `candidates` and `homophonesOf`
+1. `match` and `check`
+2. `candidates` and `homophonesOf`
 
 These are left out on purpose:
 
@@ -151,6 +162,10 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `TRANSCRIPTION_SYSTEMS`, `BOPOMOFO`, `WADE_GILES`, … | `transcriptionSystems`, `TranscriptionSystem.bopomofo`, `.wadeGiles`, … |
 | `TranscriptionSystemName` (`"wade-giles"`) | `TranscriptionSystemName.wadeGiles` |
 | `{ tones: "none" }`, `{ firstTone: "none" }` | `.plain`, as `ToneNotation.plain` |
+| `numeralHanzi(value, options)` (`value: string \| number`) | `numeralHanzi(value, options:)` (`value` a `String`, `Double` or `Int`) |
+| `NumeralOptions` `zero` (`"〇"`, `"零"`) | `NumeralZero.circle`, `.ling` |
+| `LARGEST_CARDINAL` | `largestCardinal` |
+| `cardinalHanzi` throws a `RangeError` | `cardinalHanzi` throws `CardinalRangeError` |
 
 ## Text and offsets
 
