@@ -32,7 +32,7 @@ private func agreementOf(
     var comparable = 0
     var agreeing = 0
     for step in steps {
-        guard step.isRead, let settled = preferred[step.at] else {
+        guard let settled = preferred[step.at] else {
             continue
         }
         comparable += 1

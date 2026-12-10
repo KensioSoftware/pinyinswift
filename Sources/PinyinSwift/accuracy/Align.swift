@@ -10,7 +10,29 @@ struct AlignedPair: Hashable, Sendable {
 ///
 /// Elements are compared by UTF-16 code unit, as JavaScript's `===` compares
 /// strings.
+///
+/// A common prefix is paired off before the table is built, which leaves the
+/// result unchanged: the walk below pairs equal heads at once. A correct
+/// answer is all prefix and needs no table.
 func alignSequences(_ expected: [String], _ actual: [String]) -> [AlignedPair] {
+    var shared = 0
+    while shared < expected.count, shared < actual.count,
+        expected[shared].isIdentical(to: actual[shared])
+    {
+        shared += 1
+    }
+    let prefix = (0..<shared).map { AlignedPair(expected: $0, actual: $0) }
+    if shared == 0 {
+        return alignRemainders(expected, actual)
+    }
+    return prefix
+        + alignRemainders(Array(expected[shared...]), Array(actual[shared...])).map {
+            AlignedPair(expected: $0.expected + shared, actual: $0.actual + shared)
+        }
+}
+
+/// The longest common subsequence alignment, by a suffix table.
+private func alignRemainders(_ expected: [String], _ actual: [String]) -> [AlignedPair] {
     let rows = expected.count
     let columns = actual.count
     let width = columns + 1

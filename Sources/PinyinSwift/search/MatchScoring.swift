@@ -34,26 +34,58 @@ let rareReading: Double = 2
 /// What crossing one character with no reading costs.
 let crossed: Double = 0.5
 
-/// One character on the way through a match.
+/// One character a match read.
+///
+/// pinyinjs also records a step for each character a match crosses. Nothing
+/// reads those steps, so this port records only the characters read.
 struct Step: Sendable {
     let at: Int
-    /// Whether the query spelled this character, rather than stepping over it.
-    let isRead: Bool
     /// Where in the query this character's spelling starts.
     let from: Int
     /// Where the query has been read up to once it is taken.
     let next: Int
 }
 
+/// One step of a path and the steps after it.
+///
+/// Paths that continue the same way share their tails, so remembering the
+/// best path from every position costs one node per position.
+final class StepNode: Sendable {
+    let step: Step
+    let next: StepNode?
+
+    init(_ step: Step, _ next: StepNode?) {
+        self.step = step
+        self.next = next
+    }
+}
+
 /// One way of reading a query over a stretch of the haystack.
 struct Path: Sendable {
-    let steps: [Step]
+    /// The first step, or `nil` for a path with none.
+    let head: StepNode?
     /// What choosing this way of reading it is worth; see ``spelledOut``.
     let score: Double
+
+    /// The steps in order.
+    var steps: [Step] {
+        var steps: [Step] = []
+        var node = head
+        while let current = node {
+            steps.append(current.step)
+            node = current.next
+        }
+        return steps
+    }
+
+    /// This path with a step in front of it, and another score.
+    func prepending(_ step: Step, score: Double) -> Path {
+        Path(head: StepNode(step, head), score: score)
+    }
 }
 
 /// The query having been read to its end, with nothing left to account for.
-let completePath = Path(steps: [], score: 0)
+let completePath = Path(head: nil, score: 0)
 
 /// One reading a character can be matched by, and how much it covers.
 struct Candidate: Sendable {
@@ -76,7 +108,7 @@ struct MatchContext: Sendable {
 /// The steps of a match, gathered into the stretches they cover.
 func rangesOf(_ steps: [Step]) -> [MatchRange] {
     var ranges: [MatchRange] = []
-    for step in steps where step.isRead {
+    for step in steps {
         if let last = ranges.last, last.at + last.length == step.at {
             ranges[ranges.count - 1] = MatchRange(at: last.at, length: last.length + 1)
             continue

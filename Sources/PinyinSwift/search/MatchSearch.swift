@@ -64,26 +64,39 @@ struct MatchSearch {
                     + (chunk.isFull ? spelledOut * Double(candidate.characters) : 0)
                     - Double(candidate.rank) * rareReading
                 if best == nil || score > best!.score {
-                    let covered = (0..<candidate.characters).map {
-                        Step(at: at + $0, isRead: true, from: start, next: chunk.next)
+                    var path = rest
+                    for covered in (0..<candidate.characters).reversed() {
+                        path = path.prepending(
+                            Step(at: at + covered, from: start, next: chunk.next),
+                            score: score)
                     }
-                    best = Path(steps: covered + rest.steps, score: score)
+                    best = path
                 }
             }
         }
         return best
     }
 
-    /// Step over a character with no reading, which a match may span but not
-    /// end on.
+    /// Step over a run of characters with no reading, which a match may span
+    /// but not end on.
+    ///
+    /// pinyinjs crosses one character per recursive call and records a step
+    /// for it. The run is walked in a loop here, so a long stretch of text
+    /// that is not Han costs no stack. No step is recorded for a crossed
+    /// character, because neither the ranges nor the ranking read one. Each
+    /// still costs ``crossed``, taken off one at a time as pinyinjs does.
     private mutating func cross(_ at: Int, _ start: Int) -> Path? {
-        guard let rest = from(at + 1, start) else {
+        var end = at + 1
+        while end < characters.count, readings.candidatesAt(end).isEmpty {
+            end += 1
+        }
+        guard var path = from(end, start) else {
             return nil
         }
-        return Path(
-            steps: [Step(at: at, isRead: false, from: start, next: start)] + rest.steps,
-            score: rest.score - crossed
-        )
+        for _ in at..<end {
+            path = Path(head: path.head, score: path.score - crossed)
+        }
+        return path
     }
 
     /// Where the query matches at all, and how it reads at each place.
