@@ -80,18 +80,11 @@ struct ReverseIndexState: Sendable {
     /// Sort some groups likeliest-first, and say whether that was the last of
     /// them.
     mutating func rankPass(_ groups: Int, _ rankOf: (Int) -> Int) -> Bool {
-        var scratch = [UInt32](repeating: 0, count: layout.widest)
-        var tally = [UInt32](repeating: 0, count: frequencyBuckets)
+        var ranker = GroupRanker(widest: layout.widest)
         let end = end(layout.groups, groups)
         while at < end {
-            rankGroup(
-                &layout.postings,
-                Int(layout.starts[at]),
-                Int(layout.starts[at + 1]),
-                &scratch,
-                &tally,
-                rankOf
-            )
+            ranker.rank(
+                &layout.postings, Int(layout.starts[at]), Int(layout.starts[at + 1]), rankOf)
             at += 1
         }
         if at < layout.groups {

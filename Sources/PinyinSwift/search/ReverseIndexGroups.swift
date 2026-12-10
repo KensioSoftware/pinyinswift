@@ -76,37 +76,47 @@ func layOutGroups(_ table: ReadingKeyTable) -> GroupLayout {
     )
 }
 
-/// Sort one group likeliest-first, by a counting sort on the frequency
-/// bucket. Stable, so words in the same bucket keep the dictionary's order.
+/// Sorts groups likeliest-first, by a counting sort on the frequency bucket.
+/// Stable, so words in the same bucket keep the dictionary's order.
 ///
-/// The scratch and tally arrays are the caller's, so ranking every group
-/// allocates twice rather than twice per group.
-func rankGroup(
-    _ postings: inout [UInt32],
-    _ from: Int,
-    _ to: Int,
-    _ scratch: inout [UInt32],
-    _ tally: inout [UInt32],
-    _ rankOf: (Int) -> Int
-) {
-    for bucket in tally.indices {
-        tally[bucket] = 0
+/// Holds the scratch and tally arrays, so ranking every group allocates twice
+/// rather than twice per group.
+struct GroupRanker {
+    private var scratch: [UInt32]
+    private var tally: [UInt32]
+
+    /// A ranker for groups of up to `widest` postings.
+    init(widest: Int) {
+        scratch = [UInt32](repeating: 0, count: widest)
+        tally = [UInt32](repeating: 0, count: frequencyBuckets)
     }
-    for cursor in from..<to {
-        let position = postings[cursor]
-        scratch[cursor - from] = position
-        tally[rankOf(Int(position))] += 1
-    }
-    var running = UInt32(from)
-    for bucket in tally.indices {
-        let held = tally[bucket]
-        tally[bucket] = running
-        running += held
-    }
-    for cursor in 0..<(to - from) {
-        let position = scratch[cursor]
-        let bucket = rankOf(Int(position))
-        postings[Int(tally[bucket])] = position
-        tally[bucket] += 1
+
+    /// Sort the postings from `from` up to `to` likeliest-first.
+    mutating func rank(
+        _ postings: inout [UInt32],
+        _ from: Int,
+        _ to: Int,
+        _ rankOf: (Int) -> Int
+    ) {
+        for bucket in tally.indices {
+            tally[bucket] = 0
+        }
+        for cursor in from..<to {
+            let position = postings[cursor]
+            scratch[cursor - from] = position
+            tally[rankOf(Int(position))] += 1
+        }
+        var running = UInt32(from)
+        for bucket in tally.indices {
+            let held = tally[bucket]
+            tally[bucket] = running
+            running += held
+        }
+        for cursor in 0..<(to - from) {
+            let position = scratch[cursor]
+            let bucket = rankOf(Int(position))
+            postings[Int(tally[bucket])] = position
+            tally[bucket] += 1
+        }
     }
 }
