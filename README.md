@@ -8,11 +8,12 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 
 ## Status
 
-The syllable and tone layer, the dictionary, segmentation, conversion and
-script conversion are ported, and pass their conformance suites
+The syllable and tone layer, the dictionary, segmentation, conversion, script
+conversion and the transcriptions are ported, and pass their conformance suites
 (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`, `toneFromMarks`,
 `splitSyllables`, `convert*`, `convertGreedily`, `segment`, `toScript`,
-`toScript-words` and `toScriptPieces`). The transcriptions, the numeral API,
+`toScript-words`, `toScriptPieces`, the `write` and `read` suites of the five
+transcriptions, `toTranscription` and `convertToWadeGiles`). The numeral API,
 matching, checking and candidates are still to come. [Scope](#scope) lists what
 is planned and what is left out.
 
@@ -38,10 +39,24 @@ dictionary.toScript("面包里", tables: tables, options: ScriptOptions(to: .zhH
                                                   // "麪包裏"
 dictionary.toScript("乾隆皇帝", tables: tables)    // "乾隆皇帝" (乾 read qián)
 
+dictionary.toTranscription("你好", system: .bopomofo)
+                                                  // "ㄋㄧˇ ㄏㄠˇ"
+dictionary.convertToWadeGiles("我们去银行。")       // "Wo³-mên⁵ ch'ü⁴ yin²-hang²."
+dictionary.convertToWadeGiles("我们去银行。", options: ConvertOptions(notation: .plain))
+                                                  // "Wo-mên ch'ü yin-hang."
+
 readSyllable("jiù")                        // j + iou, tone 4
 writeSyllable(readSyllable("lv3")!)        // "lǚ"
 splitSyllables("Xī'ānshì")                 // ["Xī", "ān", "shì"]
 stripToneMarks("nǚ")                       // "nü"
+
+let jiu = readSyllable("jiù")!
+writeBopomofo(jiu)                         // "ㄐㄧㄡˋ"
+writeWadeGiles(jiu)                        // "chiu⁴"
+writeYale(jiu)                             // "jyòu"
+writeGwoyeu(jiu)                           // "jiow"
+writeIpa(jiu)                              // "tɕiou˥˩"
+readWadeGiles("hsüeh²")                    // [x + üe, tone 2]
 ```
 
 ## Scope
@@ -56,15 +71,15 @@ These are ported:
 - script conversion (`toScript` and `toScriptPieces`)
 - the decoder (the lattice, the Viterbi search and the edge rules), whose types
   stay `internal` behind `convert`
+- the transcriptions (Bopomofo, Wade-Giles, Yale, Gwoyeu Romatzyh and IPA),
+  `toTranscription` and `convertToWadeGiles`
 
 These are planned, in this order:
 
-1. the transcriptions (Bopomofo, Wade-Giles, Yale, Gwoyeu Romatzyh and IPA),
-   `toTranscription` and `convertToWadeGiles`
-2. the numerals (`numeralHanzi`, `readNumeral`, `percentHanzi` and
+1. the numerals (`numeralHanzi`, `readNumeral`, `percentHanzi` and
    `fractionHanzi`)
-3. `match` and `check`
-4. `candidates` and `homophonesOf`
+2. `match` and `check`
+3. `candidates` and `homophonesOf`
 
 These are left out on purpose:
 
@@ -131,6 +146,11 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `toScriptPieces(dictionary, tables, text, options)` | `dictionary.toScriptPieces(text, tables:, options:)` |
 | `ScriptTarget` (`"zh-Hant-HK"`), `Script` (`"Hans"`), `Region` (`"HK"`) | `ScriptTarget.zhHantHK`, `Script.hans`, `Region.hk` |
 | `convertCharacter(table, character, syllable)` | `table.convertCharacter(character, syllable)` |
+| `toTranscription(convertPieces(dictionary, text, options), system.word, { capitals: system.capitals })` | `dictionary.toTranscription(text, system:, options:)` |
+| `convertToWadeGiles(dictionary, text, options)` | `dictionary.convertToWadeGiles(text, options:)` |
+| `TRANSCRIPTION_SYSTEMS`, `BOPOMOFO`, `WADE_GILES`, … | `transcriptionSystems`, `TranscriptionSystem.bopomofo`, `.wadeGiles`, … |
+| `TranscriptionSystemName` (`"wade-giles"`) | `TranscriptionSystemName.wadeGiles` |
+| `{ tones: "none" }`, `{ firstTone: "none" }` | `.plain`, as `ToneNotation.plain` |
 
 ## Text and offsets
 
