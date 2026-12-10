@@ -9,13 +9,14 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 ## Status
 
 The syllable and tone layer, the dictionary, segmentation, conversion, script
-conversion, the transcriptions, search and grading are ported, and pass their
-conformance suites (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`,
-`toneFromMarks`, `splitSyllables`, `convert*`, `convertGreedily`, `segment`,
-`toScript`, `toScript-words`, `toScriptPieces`, the `write` and `read` suites
-of the five transcriptions, `toTranscription`, `convertToWadeGiles`, `match`,
-`check`, `candidates` and `homophonesOf`). The numeral API is still to come. [Scope](#scope) lists what
-is planned and what is left out.
+conversion, the transcriptions, the numerals, search and grading are ported,
+and pass their conformance suites (`writeSyllable-*`, `readSyllable*`,
+`stripToneMarks`, `toneFromMarks`, `splitSyllables`, `convert*`,
+`convertGreedily`, `segment`, `toScript`, `toScript-words`, `toScriptPieces`,
+the `write` and `read` suites of the five transcriptions, `toTranscription`,
+`convertToWadeGiles`, `numeralHanzi`, `readNumeral`, `percentHanzi`,
+`fractionHanzi`, `match`, `check`, `candidates` and `homophonesOf`).
+[Scope](#scope) lists what is left out.
 
 ```swift
 import PinyinSwift
@@ -58,6 +59,16 @@ writeGwoyeu(jiu)                           // "jiow"
 writeIpa(jiu)                              // "tɕiou˥˩"
 readWadeGiles("hsüeh²")                    // [x + üe, tone 2]
 
+numeralHanzi(2026)                         // "两千零二十六"
+numeralHanzi("2026", options: NumeralOptions(style: .digits))
+                                           // "二〇二六"
+numeralHanzi(2, options: NumeralOptions(counts: true))
+                                           // "两"
+percentHanzi(95)                           // "百分之九十五"
+fractionHanzi(3, 4)                        // "四分之三"
+readNumeral("110", options: NumeralOptions(style: .digits, yao: true))
+                                           // yāo yāo líng
+
 dictionary.match("bjdx", in: "北京大学")?.ranges  // [MatchRange(at: 0, length: 4)]
 dictionary.check("bei3jing3", against: "北京").syllables.map(\.verdict)
                                                   // [.correct, .tone]
@@ -82,13 +93,10 @@ These are ported:
   stay `internal` behind `convert`
 - the transcriptions (Bopomofo, Wade-Giles, Yale, Gwoyeu Romatzyh and IPA),
   `toTranscription` and `convertToWadeGiles`
+- the numerals (`numeralHanzi`, `readNumeral`, `readNumeralHanzi`,
+  `percentHanzi`, `fractionHanzi` and `cardinalHanzi`)
 - search (`match`, `candidates`, `homophonesOf`, `ReverseIndex`, `readingKey`
   and `foldReading`) and grading (`check`)
-
-These are planned:
-
-- the numerals (`numeralHanzi`, `readNumeral`, `percentHanzi` and
-  `fractionHanzi`)
 
 These are left out on purpose:
 
@@ -101,8 +109,7 @@ These are left out on purpose:
 - The command line and the accuracy tooling. They serve pinyinjs's own
   development, and run under Node.
 
-The conformance tests report the `slug` and `convertToHtml` suites as excluded,
-apart from the suites still to port.
+The conformance tests report the `slug` and `convertToHtml` suites as excluded.
 
 ## Installing
 
@@ -168,6 +175,10 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `index.positionsFor(key)` | `index.positions(for: key)` |
 | `candidates(index, query, options)` | `index.candidates(for: query, options:)` |
 | `homophonesOf(index, word, options)` | `index.homophones(of: word, options:)` |
+| `numeralHanzi(value, options)` (`value: string \| number`) | `numeralHanzi(value, options:)` (`value` a `String`, `Double` or `Int`) |
+| `NumeralOptions` `zero` (`"〇"`, `"零"`) | `NumeralZero.circle`, `.ling` |
+| `LARGEST_CARDINAL` | `largestCardinal` |
+| `cardinalHanzi` throws a `RangeError` | `cardinalHanzi` throws `CardinalRangeError` |
 
 ## Text and offsets
 

@@ -25,6 +25,21 @@ struct ReadmeTests {
     }
 }
 
+@Suite("README numeral examples")
+struct ReadmeNumeralTests {
+    @Test("The numeral examples give what the README says")
+    func numeralExamples() throws {
+        #expect(numeralHanzi(2026) == "两千零二十六")
+        #expect(numeralHanzi("2026", options: NumeralOptions(style: .digits)) == "二〇二六")
+        #expect(numeralHanzi(2, options: NumeralOptions(counts: true)) == "两")
+        #expect(percentHanzi(95) == "百分之九十五")
+        #expect(fractionHanzi(3, 4) == "四分之三")
+        let reading = try #require(
+            readNumeral("110", options: NumeralOptions(style: .digits, yao: true)))
+        #expect(reading.map { writeSyllable($0) } == ["yāo", "yāo", "líng"])
+    }
+}
+
 @Suite("README script examples")
 struct ReadmeScriptTests {
     @Test("The script examples give what the README says")

@@ -86,8 +86,9 @@ func readNumber(
     var settings = options
     settings.style = style
     settings.counts = isCounting
-    let hanzi = isPercent ? percentHanzi(value, settings) : numeralHanzi(value, settings)
-    let reading = hanzi == nil ? nil : readNumeralHanzi(hanzi!, settings)
+    let hanzi =
+        isPercent ? percentHanzi(value, options: settings) : numeralHanzi(value, options: settings)
+    let reading = hanzi == nil ? nil : readNumeralHanzi(hanzi!, options: settings)
     guard let hanzi, let reading else {
         return nil
     }
