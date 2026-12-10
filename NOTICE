@@ -11,7 +11,8 @@ release named in pinyinjs.json. They are derived from the sources listed
 below and carry their terms. CC-CEDICT is CC BY-SA 4.0, so the data files as a
 whole are licensed under CC BY-SA 4.0
 (https://creativecommons.org/licenses/by-sa/4.0/). An app that ships them
-passes on that licence and the attributions below. pinyinjs's DATA-SOURCES.md
+passes on that licence and the attributions below, and the MIT and Unicode
+notices in LICENSES/ with them. pinyinjs's DATA-SOURCES.md
 records why each source is used.
 
 The source list follows pinyinjs's NOTICE for the pinned release.
@@ -19,7 +20,7 @@ The source list follows pinyinjs's NOTICE for the pinned release.
 ## Unicode Han Database (Unihan)
 
 Source:   https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip
-Licence:  Unicode License v3
+Licence:  Unicode License v3, Copyright © 1991-2026 Unicode, Inc.; text in LICENSES/Unicode-3.0.txt
 Provides: single-character readings and the polyphone priors of kHanyuPinlu, plus the kSimplifiedVariant and kTraditionalVariant script variants
 
 ## CC-CEDICT
@@ -31,13 +32,15 @@ Provides: paired 简体/繁體 headwords, the explicit r5 marker for 儿化, neu
 ## phrase-pinyin-data
 
 Source:   https://raw.githubusercontent.com/mozillazg/phrase-pinyin-data/master/large_pinyin.txt
-Licence:  MIT, though large_pinyin.txt merges cc_cedict.txt and is therefore CC BY-SA derived in part
+Licence:  MIT, Copyright (c) 2017 mozillazg; text in LICENSES/MIT-phrase-pinyin-data.txt.
+          large_pinyin.txt merges cc_cedict.txt and is therefore CC BY-SA derived in part
 Provides: the bulk of the multi-character word readings
 
 ## jieba
 
 Source:   https://raw.githubusercontent.com/fxsjy/jieba/master/jieba/dict.txt
-Licence:  MIT, though the dictionary's own provenance is not documented upstream; recorded here as an accepted unknown
+Licence:  MIT, Copyright (c) 2013 Sun Junyi; text in LICENSES/MIT-jieba.txt.
+          The dictionary's own provenance is not documented upstream; recorded here as an accepted unknown
 Provides: word frequencies and the part-of-speech tags that mark proper nouns
 
 ## OpenCC
@@ -46,7 +49,7 @@ Source:   https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary
           https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/TSCharacters.txt
           https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/TWVariants.txt
           https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/HKVariants.txt
-Licence:  Apache-2.0
+Licence:  Apache-2.0; text in LICENSE
 Provides: the 简体 ↔ 繁體 character tables, and the Taiwan and Hong Kong glyph form tables that separate 裡 from 裏 and 群 from 羣
 
 ## 中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：2014_20260929）網址：https://dict.concised.moe.edu.tw/ and 《重編國語辭典修訂本》（版本編號：2015_20260929）網址：https://dict.revised.moe.edu.tw/

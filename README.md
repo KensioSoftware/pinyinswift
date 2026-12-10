@@ -116,7 +116,7 @@ The conformance tests report the `slug` and `convertToHtml` suites as excluded.
 Add the package with Swift Package Manager.
 
 ```swift
-.package(url: "https://github.com/KensioSoftware/pinyinswift", branch: "main")
+.package(url: "https://github.com/KensioSoftware/pinyinswift", from: "0.1.0")
 ```
 
 ```swift
@@ -124,6 +124,12 @@ Add the package with Swift Package Manager.
 ```
 
 It needs iOS 17, macOS 14, tvOS 17, watchOS 10 or visionOS 1, and Swift 6.
+
+Releases are tagged with the bare version (`0.1.0`), and
+[CHANGELOG.md](CHANGELOG.md) lists what each one changes. Before 1.0.0, a minor
+version (0.2.0) may break the API. `from: "0.1.0"` accepts any version below
+1.0.0. An app that wants to stay on 0.1.x depends on
+`.upToNextMinor(from: "0.1.0")`.
 
 ## How it follows pinyinjs
 
@@ -285,4 +291,5 @@ can report different findings.
 The code is Apache-2.0 (see [LICENSE](LICENSE)). The data files are CC BY-SA
 4.0, because they are derived in part from CC-CEDICT, and the Taiwan Ministry of
 Education dictionaries they draw on require attribution. [NOTICE](NOTICE) lists
-every source and its terms. An app that ships the data has to carry them too.
+every source and its terms, and [LICENSES](LICENSES) holds the MIT and Unicode
+notices it refers to. An app that ships the data has to carry them too.
