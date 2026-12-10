@@ -47,4 +47,13 @@ struct EntryLines: Sendable {
         let end = bytes[range].firstIndex(of: Self.column) ?? range.upperBound
         return String(decoding: bytes[range.lowerBound..<end], as: UTF8.self)
     }
+
+    /// The reading column of a line as UTF-8 bytes, without decoding it.
+    func readingColumnBytes(_ at: Int) -> ArraySlice<UInt8> {
+        guard let range = bounds(at) else {
+            return []
+        }
+        let end = bytes[range].firstIndex(of: Self.column) ?? range.upperBound
+        return bytes[range.lowerBound..<end]
+    }
 }

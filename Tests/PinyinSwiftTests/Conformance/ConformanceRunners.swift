@@ -128,6 +128,25 @@ enum ConformanceRunners {
                     try string(args, 0), tables: try scriptTables.get(),
                     options: try scriptOptions(args, 1)))
         },
+        "match": { args, dictionary in
+            JSONValue(try require(dictionary).match(try string(args, 1), in: try string(args, 0)))
+        },
+        "check": { args, dictionary in
+            JSONValue(
+                try require(dictionary).check(
+                    try string(args, 1), against: try string(args, 0),
+                    options: try checkOptions(args, 2)))
+        },
+        "candidates": { args, dictionary in
+            JSONValue(
+                try reverseIndex(dictionary).candidates(
+                    for: try string(args, 0), options: try candidateOptions(args, 1)))
+        },
+        "homophonesOf": { args, dictionary in
+            JSONValue(
+                try reverseIndex(dictionary).homophones(
+                    of: try string(args, 0), options: try candidateOptions(args, 1)))
+        },
         "toScriptPieces": { args, dictionary in
             JSONValue(
                 try require(dictionary).toScriptPieces(

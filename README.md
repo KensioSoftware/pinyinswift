@@ -9,12 +9,12 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 ## Status
 
 The syllable and tone layer, the dictionary, segmentation, conversion, script
-conversion and the transcriptions are ported, and pass their conformance suites
-(`writeSyllable-*`, `readSyllable*`, `stripToneMarks`, `toneFromMarks`,
-`splitSyllables`, `convert*`, `convertGreedily`, `segment`, `toScript`,
-`toScript-words`, `toScriptPieces`, the `write` and `read` suites of the five
-transcriptions, `toTranscription` and `convertToWadeGiles`). The numeral API,
-matching, checking and candidates are still to come. [Scope](#scope) lists what
+conversion, the transcriptions, search and grading are ported, and pass their
+conformance suites (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`,
+`toneFromMarks`, `splitSyllables`, `convert*`, `convertGreedily`, `segment`,
+`toScript`, `toScript-words`, `toScriptPieces`, the `write` and `read` suites
+of the five transcriptions, `toTranscription`, `convertToWadeGiles`, `match`,
+`check`, `candidates` and `homophonesOf`). The numeral API is still to come. [Scope](#scope) lists what
 is planned and what is left out.
 
 ```swift
@@ -57,6 +57,15 @@ writeYale(jiu)                             // "jyòu"
 writeGwoyeu(jiu)                           // "jiow"
 writeIpa(jiu)                              // "tɕiou˥˩"
 readWadeGiles("hsüeh²")                    // [x + üe, tone 2]
+
+dictionary.match("bjdx", in: "北京大学")?.ranges  // [MatchRange(at: 0, length: 4)]
+dictionary.check("bei3jing3", against: "北京").syllables.map(\.verdict)
+                                                  // [.correct, .tone]
+
+let index = ReverseIndex(dictionary)
+index.candidates(for: "yinhang")                  // ["銀行", "银行", …]
+index.homophones(of: "长城")                       // ["長城", …]
+foldReading("Rèn'shí")                           // "renshi"
 ```
 
 ## Scope
@@ -73,13 +82,13 @@ These are ported:
   stay `internal` behind `convert`
 - the transcriptions (Bopomofo, Wade-Giles, Yale, Gwoyeu Romatzyh and IPA),
   `toTranscription` and `convertToWadeGiles`
+- search (`match`, `candidates`, `homophonesOf`, `ReverseIndex`, `readingKey`
+  and `foldReading`) and grading (`check`)
 
-These are planned, in this order:
+These are planned:
 
-1. the numerals (`numeralHanzi`, `readNumeral`, `percentHanzi` and
-   `fractionHanzi`)
-2. `match` and `check`
-3. `candidates` and `homophonesOf`
+- the numerals (`numeralHanzi`, `readNumeral`, `percentHanzi` and
+  `fractionHanzi`)
 
 These are left out on purpose:
 
@@ -151,6 +160,14 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `TRANSCRIPTION_SYSTEMS`, `BOPOMOFO`, `WADE_GILES`, … | `transcriptionSystems`, `TranscriptionSystem.bopomofo`, `.wadeGiles`, … |
 | `TranscriptionSystemName` (`"wade-giles"`) | `TranscriptionSystemName.wadeGiles` |
 | `{ tones: "none" }`, `{ firstTone: "none" }` | `.plain`, as `ToneNotation.plain` |
+| `match(dictionary, haystack, query)` | `dictionary.match(query, in: haystack)` |
+| `check(dictionary, text, typed, options)` | `dictionary.check(typed, against: text, options:)` |
+| `CheckOptions` (`ConvertOptions` fields beside `tones` and `spacing`) | `CheckOptions` (`tones`, `spacing`, and the `ConvertOptions` as `conversion`) |
+| `ReverseIndex.of(dictionary)` | `ReverseIndex(dictionary)` |
+| `ReverseIndex.building(dictionary)` | `ReverseIndexBuild(dictionary)` |
+| `index.positionsFor(key)` | `index.positions(for: key)` |
+| `candidates(index, query, options)` | `index.candidates(for: query, options:)` |
+| `homophonesOf(index, word, options)` | `index.homophones(of: word, options:)` |
 
 ## Text and offsets
 
@@ -196,6 +213,22 @@ about 11 ms cold and 7 ms warm, and grows the footprint by 4 to 6 MB, of which
 about 1 MB stays with the instance. `toScript` converts a 117-character
 paragraph in about 4.3 ms with the `standard` tier, most of it the same lattice
 decode `convert` runs.
+
+`candidates` and `homophones` read a `ReverseIndex`, which runs from reading
+to word. It is derived from a loaded dictionary, and no data file holds it.
+Like the dictionary, it is immutable and `Sendable`. Build one per tier, off
+the main thread, and share it. `ReverseIndexBuild` builds it in steps, for a
+caller that wants to report progress or check for cancellation between them.
+`match` and `check` need no index.
+
+| Tier | Build | Peak footprint growth | Index size |
+| --- | --- | --- | --- |
+| `core` | 2 ms | 0.9 MB | 0.1 MB |
+| `standard` | 26 ms | 5.5 MB | 1.4 MB |
+| `full` | 180 ms | 23 MB | 8.7 MB |
+
+Measured on the same machine with a release build. The index size counts the
+arrays the index keeps (the reading keys, the postings and the group starts).
 
 [`scripts/fetch-data.sh`](scripts/fetch-data.sh) copies the pinned version's
 files into `Sources/PinyinSwift/Resources/data`, and the full tier and the
