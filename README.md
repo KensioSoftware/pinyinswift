@@ -9,14 +9,14 @@ Documentation will live at [pinyinswift.dev](https://pinyinswift.dev).
 ## Status
 
 The syllable and tone layer, the dictionary, segmentation, conversion, script
-conversion, the transcriptions and the numerals are ported, and pass their
-conformance suites (`writeSyllable-*`, `readSyllable*`, `stripToneMarks`,
-`toneFromMarks`, `splitSyllables`, `convert*`, `convertGreedily`, `segment`,
-`toScript`, `toScript-words`, `toScriptPieces`, the `write` and `read` suites of
-the five transcriptions, `toTranscription`, `convertToWadeGiles`,
-`numeralHanzi`, `readNumeral`, `percentHanzi` and `fractionHanzi`). Matching,
-checking and candidates are still to come. [Scope](#scope) lists what
-is planned and what is left out.
+conversion, the transcriptions, the numerals, search and grading are ported,
+and pass their conformance suites (`writeSyllable-*`, `readSyllable*`,
+`stripToneMarks`, `toneFromMarks`, `splitSyllables`, `convert*`,
+`convertGreedily`, `segment`, `toScript`, `toScript-words`, `toScriptPieces`,
+the `write` and `read` suites of the five transcriptions, `toTranscription`,
+`convertToWadeGiles`, `numeralHanzi`, `readNumeral`, `percentHanzi`,
+`fractionHanzi`, `match`, `check`, `candidates` and `homophonesOf`).
+[Scope](#scope) lists what is left out.
 
 ```swift
 import PinyinSwift
@@ -68,6 +68,15 @@ percentHanzi(95)                           // "百分之九十五"
 fractionHanzi(3, 4)                        // "四分之三"
 readNumeral("110", options: NumeralOptions(style: .digits, yao: true))
                                            // yāo yāo líng
+
+dictionary.match("bjdx", in: "北京大学")?.ranges  // [MatchRange(at: 0, length: 4)]
+dictionary.check("bei3jing3", against: "北京").syllables.map(\.verdict)
+                                                  // [.correct, .tone]
+
+let index = ReverseIndex(dictionary)
+index.candidates(for: "yinhang")                  // ["銀行", "银行", …]
+index.homophones(of: "长城")                       // ["長城", …]
+foldReading("Rèn'shí")                           // "renshi"
 ```
 
 ## Scope
@@ -86,11 +95,8 @@ These are ported:
   `toTranscription` and `convertToWadeGiles`
 - the numerals (`numeralHanzi`, `readNumeral`, `readNumeralHanzi`,
   `percentHanzi`, `fractionHanzi` and `cardinalHanzi`)
-
-These are planned, in this order:
-
-1. `match` and `check`
-2. `candidates` and `homophonesOf`
+- search (`match`, `candidates`, `homophonesOf`, `ReverseIndex`, `readingKey`
+  and `foldReading`) and grading (`check`)
 
 These are left out on purpose:
 
@@ -103,8 +109,7 @@ These are left out on purpose:
 - The command line and the accuracy tooling. They serve pinyinjs's own
   development, and run under Node.
 
-The conformance tests report the `slug` and `convertToHtml` suites as excluded,
-apart from the suites still to port.
+The conformance tests report the `slug` and `convertToHtml` suites as excluded.
 
 ## Installing
 
@@ -162,6 +167,14 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `TRANSCRIPTION_SYSTEMS`, `BOPOMOFO`, `WADE_GILES`, … | `transcriptionSystems`, `TranscriptionSystem.bopomofo`, `.wadeGiles`, … |
 | `TranscriptionSystemName` (`"wade-giles"`) | `TranscriptionSystemName.wadeGiles` |
 | `{ tones: "none" }`, `{ firstTone: "none" }` | `.plain`, as `ToneNotation.plain` |
+| `match(dictionary, haystack, query)` | `dictionary.match(query, in: haystack)` |
+| `check(dictionary, text, typed, options)` | `dictionary.check(typed, against: text, options:)` |
+| `CheckOptions` (`ConvertOptions` fields beside `tones` and `spacing`) | `CheckOptions` (`tones`, `spacing`, and the `ConvertOptions` as `conversion`) |
+| `ReverseIndex.of(dictionary)` | `ReverseIndex(dictionary)` |
+| `ReverseIndex.building(dictionary)` | `ReverseIndexBuild(dictionary)` |
+| `index.positionsFor(key)` | `index.positions(for: key)` |
+| `candidates(index, query, options)` | `index.candidates(for: query, options:)` |
+| `homophonesOf(index, word, options)` | `index.homophones(of: word, options:)` |
 | `numeralHanzi(value, options)` (`value: string \| number`) | `numeralHanzi(value, options:)` (`value` a `String`, `Double` or `Int`) |
 | `NumeralOptions` `zero` (`"〇"`, `"零"`) | `NumeralZero.circle`, `.ling` |
 | `LARGEST_CARDINAL` | `largestCardinal` |
@@ -211,6 +224,22 @@ about 11 ms cold and 7 ms warm, and grows the footprint by 4 to 6 MB, of which
 about 1 MB stays with the instance. `toScript` converts a 117-character
 paragraph in about 4.3 ms with the `standard` tier, most of it the same lattice
 decode `convert` runs.
+
+`candidates` and `homophones` read a `ReverseIndex`, which runs from reading
+to word. It is derived from a loaded dictionary, and no data file holds it.
+Like the dictionary, it is immutable and `Sendable`. Build one per tier, off
+the main thread, and share it. `ReverseIndexBuild` builds it in steps, for a
+caller that wants to report progress or check for cancellation between them.
+`match` and `check` need no index.
+
+| Tier | Build | Peak footprint growth | Index size |
+| --- | --- | --- | --- |
+| `core` | 2 ms | 0.9 MB | 0.1 MB |
+| `standard` | 26 ms | 5.5 MB | 1.4 MB |
+| `full` | 180 ms | 23 MB | 8.7 MB |
+
+Measured on the same machine with a release build. The index size counts the
+arrays the index keeps (the reading keys, the postings and the group starts).
 
 [`scripts/fetch-data.sh`](scripts/fetch-data.sh) copies the pinned version's
 files into `Sources/PinyinSwift/Resources/data`, and the full tier and the

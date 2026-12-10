@@ -123,6 +123,11 @@ public final class PinyinDictionary: Sendable {
         return [entry.reading] + alternateReadings(found.index)
     }
 
+    /// A cursor over every key's reading, in key order.
+    func readingsInOrder() -> DictionaryReadings {
+        DictionaryReadings(index, lines)
+    }
+
     /// The stored reading of a key, or `nil` when it is not a key.
     private func storedReadingOf(_ word: String) -> String? {
         let found = index.lookup(word)

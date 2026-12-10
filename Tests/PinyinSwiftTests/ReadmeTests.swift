@@ -83,3 +83,19 @@ struct ReadmeTranscriptionTests {
         #expect(readBopomofo("ㄐㄧㄡˋ") == jiu)
     }
 }
+
+@Suite("README search examples")
+struct ReadmeSearchTests {
+    @Test("The search and grading examples give what the README says")
+    func searchExamples() throws {
+        let dictionary = try PinyinDictionary(tier: .standard)
+        #expect(dictionary.match("bjdx", in: "北京大学")?.ranges == [MatchRange(at: 0, length: 4)])
+        #expect(
+            dictionary.check("bei3jing3", against: "北京").syllables.map(\.verdict)
+                == [.correct, .tone])
+        let index = ReverseIndex(dictionary)
+        #expect(index.candidates(for: "yinhang").prefix(2) == ["銀行", "银行"])
+        #expect(index.homophones(of: "长城").first == "長城")
+        #expect(foldReading("Rèn'shí") == "renshi")
+    }
+}

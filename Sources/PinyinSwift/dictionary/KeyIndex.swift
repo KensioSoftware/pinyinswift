@@ -66,6 +66,32 @@ struct KeyIndex: Sendable {
         return String(decoding: units[start..<end], as: UTF16.self)
     }
 
+    /// Call `body` with each Unicode scalar value of the key at a position,
+    /// without building a string, until it returns `false`. An unpaired
+    /// surrogate is passed as its own value. Nothing is called outside the
+    /// index.
+    func forEachScalar(at index: Int, _ body: (UInt32) -> Bool) {
+        guard index >= 0, index + 1 < offsets.count else {
+            return
+        }
+        var at = Int(offsets[index])
+        let end = Int(offsets[index + 1]) - 1
+        while at < end {
+            let unit = units[at]
+            var value = UInt32(unit)
+            if (0xD800..<0xDC00).contains(unit), at + 1 < end,
+                (0xDC00..<0xE000).contains(units[at + 1])
+            {
+                value = 0x10000 + (UInt32(unit - 0xD800) << 10) + UInt32(units[at + 1] - 0xDC00)
+                at += 1
+            }
+            at += 1
+            if !body(value) {
+                return
+            }
+        }
+    }
+
     /// Search for a needle.
     func lookup(_ needle: String) -> KeyLookup {
         lookup(units: Array(needle.utf16))
