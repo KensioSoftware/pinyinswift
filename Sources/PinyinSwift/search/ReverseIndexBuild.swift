@@ -39,6 +39,11 @@ public struct ReverseIndexBuild: Sendable {
     /// many reading groups during the last pass. The pass that sorts the
     /// reading keys cannot be divided, and is one step of its own. A finished
     /// build returns `nil`.
+    ///
+    /// The step and each pass stay out of line. Inlined into
+    /// ``ReverseIndex/init(_:)``, they made one function large enough that
+    /// the Xcode 26.6 optimiser ran for hours on it.
+    @inline(never)
     public mutating func step(positions: Int = reverseIndexStep) -> ReverseIndex? {
         let readings = readings
         let dictionary = dictionary

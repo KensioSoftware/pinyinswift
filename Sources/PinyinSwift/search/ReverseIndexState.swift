@@ -29,6 +29,7 @@ struct ReverseIndexState: Sendable {
 
     /// Count how many words each reading has, so the postings can be one
     /// array.
+    @inline(never)
     mutating func countPass(
         _ size: Int, _ keyAt: (Int, inout [UInt8]) -> Void, _ positions: Int
     ) {
@@ -47,6 +48,7 @@ struct ReverseIndexState: Sendable {
 
     /// Lay the groups out, which is one step of its own because a sort cannot
     /// be resumed part way through.
+    @inline(never)
     mutating func orderPass() {
         layout = layOutGroups(table)
         table = ReadingKeyTable()
@@ -55,6 +57,7 @@ struct ReverseIndexState: Sendable {
     }
 
     /// Place each position in its reading's group.
+    @inline(never)
     mutating func fillPass(_ size: Int, _ positions: Int) {
         let end = end(size, positions)
         while at < end {
@@ -79,6 +82,7 @@ struct ReverseIndexState: Sendable {
 
     /// Sort some groups likeliest-first, and say whether that was the last of
     /// them.
+    @inline(never)
     mutating func rankPass(_ groups: Int, _ rankOf: (Int) -> Int) -> Bool {
         var ranker = GroupRanker(widest: layout.widest)
         let end = end(layout.groups, groups)

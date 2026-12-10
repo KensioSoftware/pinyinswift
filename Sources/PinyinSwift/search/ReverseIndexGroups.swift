@@ -37,6 +37,7 @@ private func utf16Units(_ bytes: ArraySlice<UInt8>) -> [UInt16] {
 /// `KeyIndex` searches in. The two orders differ only between a scalar above
 /// U+FFFF and one from U+E000 to U+FFFF, whose UTF-8 lead bytes are EE to
 /// F4, so the bytes are compared directly where no key holds one.
+@inline(never)
 func layOutGroups(_ table: ReadingKeyTable) -> GroupLayout {
     let count = table.count
     let order: [Int]
@@ -92,6 +93,7 @@ struct GroupRanker {
     }
 
     /// Sort the postings from `from` up to `to` likeliest-first.
+    @inline(never)
     mutating func rank(
         _ postings: inout [UInt32],
         _ from: Int,
