@@ -87,28 +87,6 @@ jobs:
           path: .build
           key: build-${{ runner.os }}-${{ matrix.configuration }}-${{ hashFiles('Package.swift', 'Package.resolved', 'pinyinjs.json') }}-${{ hashFiles('Sources/**', 'Tests/**') }}
           restore-keys: build-${{ runner.os }}-${{ matrix.configuration }}-${{ hashFiles('Package.swift', 'Package.resolved', 'pinyinjs.json') }}-
-      # Temporary: find what stalls the optimised build on Xcode 26.6.
-      - name: Diagnose the release build
-        if: matrix.configuration == 'release'
-        timeout-minutes: 10
-        run: |
-          set +e +o pipefail
-          start=$SECONDS
-          (sleep 300; pkill -INT swift-frontend) &
-          swift build -c release --target PinyinSwift \
-            -Xswiftc -warnings-as-errors -Xswiftc -strict-concurrency=complete \
-            -Xswiftc -Xllvm -Xswiftc -sil-print-pass-name > /tmp/build.log 2>&1
-          status=$?
-          echo "library build ended with $status after $((SECONDS - start)) s"
-          ls -l /tmp/build.log
-          grep -c "Run #" /tmp/build.log
-          echo "== last passes"
-          grep "Run #" /tmp/build.log | tail -25 | cut -c1-400
-          echo "== functions in the last 5000 passes"
-          grep "Run #" /tmp/build.log | tail -5000 | sed 's/.*Function: //' \
-            | sort | uniq -c | sort -rn | head -15 | cut -c1-400
-          grep -v "Run #" /tmp/build.log | tail -20
-          exit "$status"
       - run: >-
           swift test -c ${{ matrix.configuration }}
           -Xswiftc -warnings-as-errors
