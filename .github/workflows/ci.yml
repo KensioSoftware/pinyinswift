@@ -23,51 +23,6 @@ permissions:
   contents: read
 
 jobs:
-  # The title becomes the commit subject on main, because pull requests merge
-  # as squashes. semantic-release reads that subject to decide the version,
-  # and puts it in the release notes. A title that does not parse releases
-  # nothing and appears in no notes, and nothing later reports it.
-  title:
-    name: Title
-    # The release workflow calls this file with no pull request to read.
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check the title
-        env:
-          # Through the environment, never interpolated into the script. Anyone
-          # who opens a pull request chooses its title.
-          TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          set -euo pipefail
-
-          # The types under `releaseRules:` in .releaserc.yaml. The notes
-          # generator further down lists its own `- type:` entries.
-          releasing="$(
-            awk '
-              /^      releaseRules:/ { inside = 1; next }
-              inside && !/^        / { exit }
-              inside && $1 == "-" && $2 == "type:" { print $3 }
-            ' .releaserc.yaml | paste -sd '|' -
-          )"
-          [[ -n $releasing ]] || {
-            echo "::error::Found no releaseRules types in .releaserc.yaml"
-            exit 1
-          }
-          # The rest of the conventional set. These release nothing.
-          silent="docs|test|chore|ci|style|revert"
-
-          subject="^(${releasing}|${silent})(\([^)]+\))?!?: .+"
-          if [[ ! $TITLE =~ $subject ]]; then
-            echo "::error::\"$TITLE\" is not a conventional commit subject. It becomes the commit subject on main and the line in the release notes. Expected one of ${releasing}|${silent}, optionally scoped, then ': ' and a description."
-            exit 1
-          fi
-          echo "\"$TITLE\" parses."
-
   format:
     name: Format
     runs-on: macos-26

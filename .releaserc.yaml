@@ -66,6 +66,10 @@ plugins:
             section: Changed
           - type: build
             section: Data and packaging
+          # A revert of a released commit releases a patch by the analyzer's
+          # default rule, and needs a section to keep its line in the notes.
+          - type: revert
+            section: Reverted
 
   # analyzeCommitsCmd makes the release a minor when the workflow's checkbox
   # is ticked. semantic-release takes the highest result of every analyzer, so

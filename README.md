@@ -296,17 +296,20 @@ holds the rules).
 - `feat`, `fix`, `perf`, `refactor` and `build` release a patch. Commit a bump
   of the pinyinjs pin as `build:`, because it changes the bundled data.
 - `docs`, `test`, `chore`, `ci` and `style` release nothing.
+- A `revert:` commit whose body says `This reverts commit <hash>.` releases a
+  patch.
 - Ticking "Release a minor version" makes the release a minor, even when the
   commits alone would release nothing.
 - A breaking change (`feat!:` or a `BREAKING CHANGE:` footer) stops the run.
   Majors are tagged by hand.
 
-Pull requests merge as squashes, so each title becomes a commit subject and a
-line in the release notes. The Title check fails a title that is not a
-conventional commit subject.
+Pull requests merge as squashes, so each title becomes a commit subject. The
+release notes list the subjects of the commits that release (`feat`, `fix`,
+`perf`, `refactor`, `build` and those reverts). The PR title workflow checks
+that every title is a conventional commit subject, and reruns when a title is
+edited.
 
-To tag a version by hand (a major, or the first release), tag a commit on main
-and create its release:
+To release a major by hand, tag a commit on main and create its release:
 
 ```bash
 git tag -a 1.0.0 -m 1.0.0
