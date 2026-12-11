@@ -24,6 +24,13 @@ public final class ReverseIndex: Sendable {
     private let postings: [UInt32]
     private let starts: [UInt32]
 
+    /// The length of the longest key, in UTF-16 code units, or 0 for an empty
+    /// index.
+    ///
+    /// A query longer than this cannot be any key, and
+    /// ``candidates(for:options:)`` checks it before it builds any.
+    public let longestKey: Int
+
     /// Derive the whole index in one go.
     public convenience init(_ dictionary: PinyinDictionary) {
         var build = ReverseIndexBuild(dictionary)
@@ -42,6 +49,7 @@ public final class ReverseIndex: Sendable {
         self.keys = keys
         self.postings = postings
         self.starts = starts
+        longestKey = keys.longestKeyLength
     }
 
     /// How many distinct readings the index holds.

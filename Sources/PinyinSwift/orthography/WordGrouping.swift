@@ -96,12 +96,11 @@ let spacedWordList = GroupingRule(
     }
 )
 
-private let dividedTags: Set<String> = ["nr", "nt"]
-
 /// The parts of a proper name are written apart: 齐白石 is `Qí Báishí`.
 ///
 /// GB/T 16159 5.1. The boundaries are CC-CEDICT's own capitalisation, and every
-/// stated boundary is cut. A person or organisation tag is still required.
+/// stated boundary is cut. A person or organisation tag is still required, or
+/// an untagged person that `isDividedName` recognises.
 let nameParts = GroupingRule(
     name: "name-parts",
     apply: { words, dictionary, _ in
@@ -110,7 +109,7 @@ let nameParts = GroupingRule(
             if boundaries.isEmpty || !word.isProperNoun {
                 return [word]
             }
-            if !dividedTags.contains(word.partOfSpeech) {
+            if !isDividedName(word, boundaries) {
                 return [word]
             }
             let parts = divideAt(word, boundaries)

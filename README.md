@@ -133,7 +133,7 @@ wants to stay on 0.1.x depends on `.upToNextMinor(from: "0.1.0")`.
 ## How it follows pinyinjs
 
 pinyinswift pins one pinyinjs version in [`pinyinjs.json`](pinyinjs.json).
-It is currently **pinyinjs 1.12.0**. The data files and the conformance file
+It is currently **pinyinjs 1.12.2**. The data files and the conformance file
 both come from that version's GitHub Release.
 
 Each pinyinjs release publishes `conformance.json` (see pinyinjs's

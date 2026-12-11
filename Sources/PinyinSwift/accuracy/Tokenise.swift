@@ -19,15 +19,36 @@ private func isLetterOrNumber(_ scalar: Unicode.Scalar) -> Bool {
     }
 }
 
-/// A word with the punctuation at either end removed, so that `wánr.` reads
-/// as `wánr`.
+/// Whether a scalar is a combining mark, `\p{M}`.
+private func isMark(_ scalar: Unicode.Scalar) -> Bool {
+    switch scalar.properties.generalCategory {
+    case .nonspacingMark, .spacingMark, .enclosingMark:
+        true
+    default:
+        false
+    }
+}
+
+/// A word with the punctuation around it removed, so that `wánr.` reads as
+/// `wánr`.
+///
+/// The start and the end are trimmed apart. Combining marks stay at the end,
+/// because a decomposed tone mark (`ma` and U+0300) ends the syllable it belongs
+/// to. A colon straight after `u` stays as well: it is the `ü` of `nu:` and
+/// `lu:`.
 private func trimmingPunctuation(_ word: Substring.UnicodeScalarView) -> String {
-    guard let start = word.firstIndex(where: isLetterOrNumber),
-        let end = word.lastIndex(where: isLetterOrNumber)
-    else {
+    guard let start = word.firstIndex(where: isLetterOrNumber) else {
         return ""
     }
-    return String(Substring(word[start...end]))
+    let trimmed = word[start...]
+    // The tail is never empty of letters, so this always finds one.
+    guard let last = trimmed.lastIndex(where: { isLetterOrNumber($0) || isMark($0) }) else {
+        return ""
+    }
+    let kept = trimmed[...last]
+    let tail = trimmed[trimmed.index(after: last)...]
+    let keepsColon = tail.first == ":" && (kept.last == "u" || kept.last == "U")
+    return String(Substring(kept)) + (keepsColon ? ":" : "")
 }
 
 /// Break a pinyin string into syllables, recording where its words begin.

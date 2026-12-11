@@ -14,10 +14,44 @@ extension ReverseIndex {
         dictionary.lookup(word).map { encodeReading($0.reading) } ?? ""
     }
 
-    /// The positions in every group a query can reach, likeliest first: the
-    /// query's own, and the query with the 儿化 r on the end.
-    private func rankedPositions(_ key: String) -> [UInt32] {
-        let found = Array(positions(for: key)) + Array(positions(for: key + erhuaSuffix))
+    /// Every key a typed query can stand for.
+    ///
+    /// The query as typed, and the query with the 儿化 r added. `wan` has to
+    /// reach 玩儿 as well as 玩, and the r is kept in the key so that `wanr`
+    /// can still reach only 玩儿. The r can be left off inside a word too, so
+    /// `jinge` has to reach 今儿个 (`jinrge`). The query names no syllable
+    /// boundaries, so the r is tried at each position. Most of those keys hold
+    /// nothing, and a lookup that misses is one binary search. Only one r is
+    /// restored inside a word.
+    ///
+    /// Whatever these keys bring in is made honest by the filter, which is what
+    /// stops `e` answering with 儿 and `buan` answering with 不然.
+    private func keysOf(_ key: String) -> [String] {
+        // Kept once each, because an r beside an r is the same key either side
+        // of it, and in the order they were made.
+        var keys: [String] = []
+        var seen = Set<ExactString>()
+        func add(_ found: String) {
+            if seen.insert(ExactString(found)).inserted {
+                keys.append(found)
+            }
+        }
+        add(key)
+        add(key + erhuaSuffix)
+        let length = key.utf16.count
+        if length > 1 {
+            for at in 1..<length {
+                let inner = key.utf16Slice(0, at) + erhuaSuffix + key.utf16Slice(at)
+                add(inner)
+                add(inner + erhuaSuffix)
+            }
+        }
+        return keys
+    }
+
+    /// The positions in every group the keys reach, likeliest first.
+    private func rankedPositions(_ keys: [String]) -> [UInt32] {
+        let found = keys.flatMap { Array(positions(for: $0)) }
         let dictionary = dictionary
         return found.stableSorted {
             dictionary.frequencyAt(Int($0)) > dictionary.frequencyAt(Int($1))
@@ -45,14 +79,18 @@ extension ReverseIndex {
         -> [String]
     {
         let read = readQuery(query)
-        if read.key.isEmpty {
+        // Every key tried is the query with letters added, so a query longer
+        // than the longest key reaches nothing. Asked first, because the keys
+        // tried grow with the query and a long paste would otherwise build
+        // thousands of them.
+        if read.key.isEmpty || read.key.utf16.count > longestKey || (options.limit ?? 1) <= 0 {
             return []
         }
         let written = Array(read.written.utf16)
 
         var writings: [String: [[UInt16]]] = [:]
         var found: [String] = []
-        for position in rankedPositions(read.key) {
+        for position in rankedPositions(keysOf(read.key)) {
             let word = dictionary.wordAt(Int(position))
             // A key in other than the canonical glyphs is never what
             // `lookup` returns, so it would only repeat a word already here.
@@ -92,7 +130,7 @@ extension ReverseIndex {
         }
 
         var found: [String] = []
-        for position in rankedPositions(readingKey(reading)) {
+        for position in rankedPositions([readingKey(reading)]) {
             let candidate = dictionary.wordAt(Int(position))
             if !toCanonicalGlyphs(candidate).isIdentical(to: candidate) {
                 continue

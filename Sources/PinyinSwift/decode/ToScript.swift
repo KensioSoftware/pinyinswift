@@ -51,9 +51,25 @@ extension PinyinDictionary {
                     region,
                     isAligned
                 )
-                choices += chosen
+                let written = toCharacters(word.text)
+                // The conversion reads the folded glyphs, but `from` is the
+                // character as it was written. Folding maps one character to
+                // one, so the two line up.
+                choices += chosen.enumerated().map { index, choice in
+                    guard let character = written[js: index],
+                        !character.isIdentical(to: choice.from)
+                    else {
+                        return choice
+                    }
+                    return ScriptChoice(
+                        from: character,
+                        to: choice.to,
+                        evidence: choice.evidence,
+                        alternatives: choice.alternatives
+                    )
+                }
                 converted += chosen.map(\.to).joined()
-                from += characterCount(word.text)
+                from += written.count
             }
         }
 

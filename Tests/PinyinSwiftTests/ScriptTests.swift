@@ -42,6 +42,19 @@ struct ScriptTests {
         #expect(!tables.hansOnly.contains("\u{F9D1}"))
     }
 
+    @Test(
+        "A variant glyph is reported as it was written",
+        arguments: [ScriptTarget.zhHans, .zhHantHK])
+    func variantGlyph(_ target: ScriptTarget) throws {
+        let dictionary = try PinyinDictionary(tier: .standard)
+        let tables = try ScriptTables()
+        let pieces = dictionary.toScriptPieces(
+            "麪包裏", tables: tables, options: ScriptOptions(to: target, from: .hant))
+        #expect(
+            pieces.choices.map { Array($0.from.unicodeScalars) }
+                == ["麪", "包", "裏"].map { Array($0.unicodeScalars) })
+    }
+
     @Test("A table reads only the tags it knows")
     func unknownTags() {
         let tables = ScriptTables(text: "t\t发\t發\tfa4=髮\nq\t发\t發\nw\t一见钟情\t一見鍾情\n\nh\t们\n")
