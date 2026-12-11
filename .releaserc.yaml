@@ -1,0 +1,106 @@
+---
+# How a run of .github/workflows/release.yml becomes a tagged version. It
+# follows pinyinjs's .releaserc.yaml, without the npm publish, the conformance
+# asset and the write-back of the version, which a Swift package has no use
+# for. SwiftPM reads versions from tags alone.
+
+branches:
+  - main
+
+# The bare version (0.1.1), which is the form SwiftPM resolves.
+tagFormat: "${version}"
+
+plugins:
+  # Reads the commit subjects on main since the last tag and works out the
+  # bump. Each subject is a pull request title, because pull requests merge as
+  # squashes, and the Title job in ci.yml checks it parses.
+  #
+  # Anything that ships is a patch. A minor is the checkbox on the workflow,
+  # which a person ticks after looking at the whole batch. A major is tagged by
+  # hand (see Releasing in the README), and the exec plugin below refuses one.
+  #
+  # The breaking rule comes first. Without it the feat rule matches "feat!: …"
+  # too, and a breaking change goes out as a patch without a word. With it,
+  # "feat!: …" and a BREAKING CHANGE: footer both reach the refusal below.
+  #
+  # docs, test, chore, ci and style change nothing an app builds, and release
+  # nothing. A bump of the pinyinjs pin changes the bundled data and the
+  # readings without changing the code. Commit those as `build:`, which
+  # releases.
+  - - "@semantic-release/commit-analyzer"
+    - preset: conventionalcommits
+      releaseRules:
+        - breaking: true
+          release: major
+        - type: feat
+          release: patch
+        - type: fix
+          release: patch
+        - type: perf
+          release: patch
+        - type: refactor
+          release: patch
+        - type: build
+          release: patch
+
+  # The release notes, from the same commit subjects, with the pull request
+  # numbers and commit hashes as links. A type not listed under `types` is left
+  # out of the notes, so this is the list from the analyzer above with section
+  # headings.
+  #
+  # conventional-changelog-conventionalcommits stays on 9 while
+  # semantic-release is on 25. Its 10 line returns templates the notes
+  # generator cannot read, and the release goes out with a version number and
+  # no notes. pinyinjs's 1.7.3 shipped that way.
+  - - "@semantic-release/release-notes-generator"
+    - preset: conventionalcommits
+      presetConfig:
+        types:
+          - type: feat
+            section: Added
+          - type: fix
+            section: Fixed
+          - type: perf
+            section: Faster
+          - type: refactor
+            section: Changed
+          - type: build
+            section: Data and packaging
+          # A revert of a released commit releases a patch by the analyzer's
+          # default rule, and needs a section to keep its line in the notes.
+          - type: revert
+            section: Reverted
+
+  # analyzeCommitsCmd makes the release a minor when the workflow's checkbox
+  # is ticked. semantic-release takes the highest result of every analyzer, so
+  # this leaves a major alone. It also releases a minor when the commits since
+  # the last tag would release nothing by themselves (only docs or ci, say).
+  # Printing nothing (the box unticked) is read as no opinion.
+  #
+  # verifyReleaseCmd runs after the version is worked out and before the tag
+  # exists. It refuses a major, which is a decision about what apps have to
+  # rewrite and is tagged by hand. It also refuses a first release, which
+  # semantic-release would number 1.0.0. The first tag (0.1.0) is made by hand,
+  # and every run after it counts from the last tag.
+  - - "@semantic-release/exec"
+    - analyzeCommitsCmd: >-
+        if [ "$RELEASE_MINOR" = "true" ]; then echo minor; fi
+      verifyReleaseCmd: >-
+        if [ -z "${lastRelease.version}" ]; then
+        echo "Refusing to release ${nextRelease.version}:
+        there is no earlier tag, and the first one is made by hand." >&2;
+        exit 1;
+        fi;
+        if [ "${nextRelease.type}" = "major" ]; then
+        echo "Refusing to release ${nextRelease.version} automatically:
+        major releases are tagged by hand." >&2;
+        exit 1;
+        fi
+
+  # Pushes the tag and creates the GitHub Release with the notes as its body.
+  # The release is the only place the notes exist. No plugin commits to main.
+  - - "@semantic-release/github"
+    # The released-in comments this would otherwise leave on every merged pull
+    # request and closed issue. The GitHub Release is the announcement.
+    - successComment: false
+      failComment: false
