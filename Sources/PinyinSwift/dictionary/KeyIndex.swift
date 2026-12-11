@@ -56,6 +56,14 @@ struct KeyIndex: Sendable {
         offsets.count - 1
     }
 
+    /// The length of the longest key, in UTF-16 code units, or 0 for an empty
+    /// index.
+    var longestKeyLength: Int {
+        zip(offsets, offsets.dropFirst()).reduce(0) { longest, bounds in
+            max(longest, Int(bounds.1 - bounds.0) - 1)
+        }
+    }
+
     /// The key at a position, or the empty string outside the index.
     func keyAt(_ index: Int) -> String {
         guard index >= 0, index + 1 < offsets.count else {

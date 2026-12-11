@@ -82,6 +82,7 @@ let groupingRules: [GroupingRule] = [
     placeGenerics,
     nameParts,
     spacedWordList,
+    titledName,
     loneName,
     listedName,
     addressPrefix,
