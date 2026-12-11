@@ -68,3 +68,6 @@ fastlane/test_output
 .pinyinjs/
 Sources/PinyinSwift/Resources/data/full.*
 .swiftpm/
+
+# The release tooling (package.json).
+node_modules/

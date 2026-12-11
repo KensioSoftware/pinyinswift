@@ -125,11 +125,10 @@ Add the package with Swift Package Manager.
 
 It needs iOS 17, macOS 14, tvOS 17, watchOS 10 or visionOS 1, and Swift 6.
 
-Releases are tagged with the bare version (`0.1.0`), and
-[CHANGELOG.md](CHANGELOG.md) lists what each one changes. Before 1.0.0, a minor
-version (0.2.0) may break the API. `from: "0.1.0"` accepts any version below
-1.0.0. An app that wants to stay on 0.1.x depends on
-`.upToNextMinor(from: "0.1.0")`.
+Releases are tagged with the bare version (`0.1.0`), and each one's
+[GitHub Release](https://github.com/KensioSoftware/pinyinswift/releases) lists
+what it changes. `from: "0.1.0"` accepts any version below 1.0.0. An app that
+wants to stay on 0.1.x depends on `.upToNextMinor(from: "0.1.0")`.
 
 ## How it follows pinyinjs
 
@@ -285,6 +284,39 @@ swiftlint lint --strict
 `swift format` comes with the Swift toolchain and reads `.swift-format`.
 SwiftLint reads `.swiftlint.yml`. CI runs SwiftLint 0.65.1, and other versions
 can report different findings.
+
+## Releasing
+
+The Release workflow tags a version and writes its GitHub Release. Start it
+from the Actions tab, on main. It runs every CI check on main, then
+[semantic-release](https://semantic-release.gitbook.io) works out the version
+from the commit subjects since the last tag ([`.releaserc.yaml`](.releaserc.yaml)
+holds the rules).
+
+- `feat`, `fix`, `perf`, `refactor` and `build` release a patch. Commit a bump
+  of the pinyinjs pin as `build:`, because it changes the bundled data.
+- `docs`, `test`, `chore`, `ci` and `style` release nothing.
+- Ticking "Release a minor version" makes the release a minor, even when the
+  commits alone would release nothing.
+- A breaking change (`feat!:` or a `BREAKING CHANGE:` footer) stops the run.
+  Majors are tagged by hand.
+
+Pull requests merge as squashes, so each title becomes a commit subject and a
+line in the release notes. The Title check fails a title that is not a
+conventional commit subject.
+
+To tag a version by hand (a major, or the first release), tag a commit on main
+and create its release:
+
+```bash
+git tag -a 1.0.0 -m 1.0.0
+git push origin 1.0.0
+gh release create 1.0.0 --verify-tag --generate-notes
+```
+
+The workflow counts from the latest tag, so it carries on from a hand-made one.
+The release tooling lives in [`package.json`](package.json) and needs Node 24.
+SwiftPM ignores it.
 
 ## Licence
 

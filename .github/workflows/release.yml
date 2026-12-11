@@ -1,77 +1,82 @@
 ---
+# Tags a pinyinswift release and writes its GitHub Release, when someone runs
+# it from the Actions tab. What it does is decided by .releaserc.yaml, and this
+# file is the plumbing. It follows pinyinjs's release workflow.
+#
+# The "release" environment below is created on the first run. Adding a
+# required reviewer to it in Settings → Environments makes a release wait for
+# approval.
+
 name: Release
 
-# Tags are the bare version (0.1.0), which is the form SwiftPM resolves.
-# CHANGELOG.md needs a "## <version>" section for the tag before it is pushed.
 on:
-  push:
-    tags:
-      - "[0-9]+.[0-9]+.[0-9]+"
+  # Started by hand, not by merging. One run releases everything merged since
+  # the last tag, as one version with one set of notes.
+  #
+  # Running it from a branch other than main does nothing: .releaserc.yaml
+  # releases from main only.
+  workflow_dispatch:
+    inputs:
+      minor:
+        description: >-
+          Release a minor version. Leave unticked for a patch, which is
+          what everything releasable defaults to.
+        type: boolean
+        default: false
 
 defaults:
   run:
     shell: bash
 
-# ci.yml's group is the workflow name and the ref, and group names ignore
-# case, so this one must differ from "Release-<ref>" or the checks cancel it.
+env:
+  CI: true
+
+# One release at a time, and never cancelled part-way. The checks below run
+# ci.yml, whose own group is "Release-<ref>" (group names ignore case), so this
+# name must not take that form.
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish
   cancel-in-progress: false
 
-permissions:
-  contents: read
+# Nothing is granted by default. Each job asks for the scopes it needs.
+permissions: {}
 
 jobs:
-  tag:
-    name: Check the tag
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Check the tag is a version on main
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          if [[ ! $TAG =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::$TAG is not a bare semantic version such as 0.1.0"
-            exit 1
-          fi
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::$TAG points at $GITHUB_SHA, which is not on main"
-            exit 1
-          fi
-      - name: Check the CHANGELOG has a section for the tag
-        env:
-          TAG: ${{ github.ref_name }}
-        run: scripts/changelog-section.sh "$TAG"
-
+  # Everything ci.yml runs on a pull request, run again on the commit being
+  # released. A pull request can be green against a main that has moved since.
   checks:
     name: Checks
-    needs: tag
+    permissions:
+      contents: read
     uses: ./.github/workflows/ci.yml
 
   release:
-    name: GitHub Release
+    name: Release
     needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    environment: release
     permissions:
+      # Push the tag and create the GitHub Release.
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # semantic-release works out the next version from the existing
+          # tags, so a shallow clone would have it start from nothing.
+          fetch-depth: 0
+          # semantic-release pushes the tag with GITHUB_TOKEN itself.
           persist-credentials: false
-      - name: Create the release
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # Works out the version, writes the notes from the commit subjects since
+      # the last tag, pushes the tag and creates the GitHub Release. Does
+      # nothing if those commits are only docs, test, chore, ci or style.
+      - run: npx --no-install semantic-release
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          scripts/changelog-section.sh "$TAG" > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$TAG" \
-            --notes-file "$RUNNER_TEMP/notes.md" \
-            --verify-tag
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Read by analyzeCommitsCmd in .releaserc.yaml.
+          RELEASE_MINOR: ${{ inputs.minor }}

@@ -1,0 +1,14 @@
+{
+  "name": "pinyinswift-release",
+  "private": true,
+  "description": "The release tooling for pinyinswift. The Swift package does not use it.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@semantic-release/exec": "7.1.0",
+    "conventional-changelog-conventionalcommits": "9.3.1",
+    "semantic-release": "25.0.9"
+  }
+}
