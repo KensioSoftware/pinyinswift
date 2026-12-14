@@ -11,14 +11,6 @@ private let placeCharacters: Set<String> = Set(unitValues.keys + ["萬", "億"])
 /// The words a number is written apart from: 三号, 二十五日, 三周, 一千年.
 private let apartUnits: Set<String> = ["号", "號", "日", "周", "週", "年"]
 
-/// The units that stay apart even when the decode wrote them into a single
-/// word with their number. 千年 on its own is a millennium and keeps its word.
-let alwaysApart: Set<String> = ["号", "號", "日", "周", "週"]
-
-/// Words ending in a unit that mean something else. 四周 is all around far
-/// more often than it is four weeks.
-let keptWhole: Set<String> = ["四周", "四週"]
-
 /// Words written in number characters that are not numbers. 万一 is "in
 /// case".
 private let lexicalWords: Set<String> = ["万一", "萬一"]
@@ -29,9 +21,9 @@ let month = "月"
 /// The characters a year read digit by digit holds where it has no 年 after it.
 private let zeros: Set<String> = ["零", "〇"]
 
-/// The digits in order of value, with 〇 written for zero as well as 零. 两 is
-/// absent, since 一两年 and 两三年 are rough counts rather than years.
-private let digits: [String] = toCharacters(digitCharacters) + ["〇"]
+/// The digits, with 〇 written for zero as well as 零. 两 is absent, since
+/// 一两年 and 两三年 are rough counts rather than years.
+private let digits: Set<String> = Set(toCharacters(digitCharacters) + ["〇"])
 
 /// The 汉字 a number's 几 is written with, which never names a month.
 private let numberAsking: Set<String> = ["几", "幾"]
@@ -41,11 +33,6 @@ struct NumberWord: Sendable {
     let word: DecodedWord
     let characters: [String]
     let unit: String?
-}
-
-/// `DIGITS.indexOf(character)`: the position of a digit, or -1.
-private func digitIndex(_ character: String) -> Int {
-    digits.firstIndex { $0.isIdentical(to: character) } ?? -1
 }
 
 /// Read a word as a number and its unit, where it is one.
@@ -73,50 +60,56 @@ func isUnitWord(_ word: DecodedWord) -> Bool {
         && (word.text.isIdentical(to: month) || apartUnits.contains(word.text))
 }
 
-/// Where a number's characters divide into words, as the length of each.
+/// Where a number's characters divide into words.
 ///
-/// A counted number is one word. A number with no place in it is a string of
-/// digits when it is a year or holds a zero, and each digit is then a word of
-/// its own. Anything else with no place is left as the decode had it.
-private func numberCut(_ numerals: [String], _ unit: String?) -> [Int]? {
-    if numerals.count == 1 || numerals.contains(where: { placeCharacters.contains($0) }) {
-        return [numerals.count]
+/// A number with a place in it is cut by `countedParts`. A number with no
+/// place in it is a string of digits when it is a year (二零二六年) or holds a
+/// zero, and each digit is then a word of its own. Two neighbouring digits are
+/// a rough number and take a hyphen (三四 `sān-sì`). Anything else with no
+/// place is left as the decode had it. A lone character is one word either
+/// way.
+private func numberCut(_ numerals: [String], _ unit: String?) -> [NumberPart]? {
+    if numerals.count == 1 {
+        return [whole]
     }
-    if !numerals.allSatisfy({ digitIndex($0) != -1 }) {
+    if numerals.contains(where: { placeCharacters.contains($0) }) {
+        return countedParts(numerals)
+    }
+    let first = numerals[js: 0] ?? ""
+    let second = numerals[js: 1] ?? ""
+    if numerals.count <= 2 && isRoughPair(first, second) {
+        return [whole, NumberPart(length: 1, isHyphenated: true)]
+    }
+    if !numerals.allSatisfy({ digits.contains($0) }) {
         return nil
     }
-    let isYear = unit.map { $0.isIdentical(to: "年") } == true && !isApproximate(numerals)
-    if isYear || numerals.contains(where: { zeros.contains($0) }) {
-        return numerals.map { _ in 1 }
+    if unit.map({ $0.isIdentical(to: "年") }) == true
+        || numerals.contains(where: { zeros.contains($0) })
+    {
+        return numerals.map { _ in whole }
     }
     return nil
 }
 
-/// Whether two digits give a rough number rather than spell one out.
-///
-/// 三四年 is three or four years. 九八年 is the year 98.
-private func isApproximate(_ numerals: [String]) -> Bool {
-    let first = numerals[js: 0] ?? ""
-    let second = numerals[js: 1] ?? ""
-    let rest = numerals.jsSlice(2)
-    return rest.isEmpty && digitIndex(second) == digitIndex(first) + 1
-}
+/// A one-character word with no hyphen before it.
+private let whole = NumberPart(length: 1, isHyphenated: false)
 
-/// The words a number and its unit are written as, by length, and which of
-/// them is the unit. `nil` where the number is left as the decode cut it.
+/// The words a number and its unit are written as, and which of them is the
+/// unit. `nil` where the number is left as the decode cut it.
 ///
 /// 月 joins a counted number to make a month. 几月 asks which month and stays
 /// two words, and so does a month after a string of digits.
-func wordLengths(_ characters: [String], _ unit: String?) -> (lengths: [Int], unitAt: Int)? {
+func wordLengths(_ characters: [String], _ unit: String?) -> (parts: [NumberPart], unitAt: Int)? {
     let numerals = unit == nil ? characters : characters.jsSlice(0, -1)
     guard let cut = numberCut(numerals, unit) else {
         return nil
     }
     if let unit, unit.isIdentical(to: month),
+        let last = cut.jsAt(-1),
         cut.count == 1,
         !numerals.contains(where: { numberAsking.contains($0) })
     {
-        return ([characters.count], -1)
+        return ([NumberPart(length: last.length + 1, isHyphenated: last.isHyphenated)], -1)
     }
-    return unit == nil ? (cut, -1) : (cut + [1], cut.count)
+    return unit == nil ? (cut, -1) : (cut + [whole], cut.count)
 }

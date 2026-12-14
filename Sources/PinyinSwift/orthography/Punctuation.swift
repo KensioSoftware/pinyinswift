@@ -93,12 +93,70 @@ private func closesSpacedMark(_ characters: [String], _ at: Int) -> Bool {
     return spaceAfter.contains(latin)
 }
 
+/// The quotation and title marks, which are written apart from the words
+/// outside them.
+///
+/// GB/T 16159-2012 6.1.11 writes “轰隆”一声 as `“hōnglōng” yī shēng`. The
+/// full-width glyphs carry their own space and the pinyin beside them does
+/// not. Brackets are left as they were: a full-width bracket still shows its
+/// space.
+private let openingQuotes: Set<Unicode.Scalar> = ["“", "‘", "「", "『", "《", "〈"]
+private let closingQuotes: Set<Unicode.Scalar> = ["”", "’", "」", "』", "》", "〉"]
+
+/// Whether a character is part of a word: a letter or a digit, as
+/// `/[\p{L}\p{N}]/u` tests it.
+private func isWordCharacter(_ character: String?) -> Bool {
+    guard let character else {
+        return false
+    }
+    return character.unicodeScalars.contains { scalar in
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+            .decimalNumber, .letterNumber, .otherNumber:
+            true
+        default:
+            false
+        }
+    }
+}
+
+/// Whether a character is a single combining mark, as `/^\p{M}$/u` tests it.
+private func isMark(_ character: String?) -> Bool {
+    guard let scalar = character.flatMap(soleScalar) else {
+        return false
+    }
+    switch scalar.properties.generalCategory {
+    case .nonspacingMark, .spacingMark, .enclosingMark:
+        return true
+    default:
+        return false
+    }
+}
+
+/// Whether a word ends just before a position.
+///
+/// A decomposed `shuō` ends in a combining macron (U+0304). The marks are
+/// stepped over to reach the letter that carries them.
+private func endsWordBefore(_ characters: [String], _ at: Int) -> Bool {
+    var before = at - 1
+    while isMark(characters[js: before]) {
+        before -= 1
+    }
+    return isWordCharacter(characters[js: before])
+}
+
 /// Rewrite each Chinese mark in the Latin script, character by character.
 private let latinCharacters: RewriteCharacters = { characters in
     characters.enumerated().map { at, character in
         let next = characters[js: at + 1]
+        if let scalar = soleScalar(character), openingQuotes.contains(scalar) {
+            return endsWordBefore(characters, at) ? " \(character)" : character
+        }
         if isClosing(character) {
-            return closesSpacedMark(characters, at) && isSpacedBefore(next)
+            let isBeforeWord =
+                (soleScalar(character).map { closingQuotes.contains($0) } ?? false)
+                && isWordCharacter(next)
+            return isBeforeWord || (closesSpacedMark(characters, at) && isSpacedBefore(next))
                 ? "\(character) "
                 : character
         }

@@ -29,6 +29,7 @@ private let hans: [String] = [
     "自给自足",
     "全心全意",
     "一心一意",
+    "一模一样",
     "平起平坐",
     "不慌不忙",
     "所作所为",
@@ -112,7 +113,6 @@ private let hans: [String] = [
     "水落石出",
     "倾盆大雨",
     "完美无瑕",
-    "层出不穷",
 
     // ── A disyllable with a reduplicated tail: ABCC ────────────
     "小心翼翼",
@@ -130,6 +130,13 @@ private let hans: [String] = [
     "源源不断",
     "息息相关",
     "面面相觑",
+
+    // ── The standard's own examples of 6.1.12.1 and 6.3.3 ──────
+    "水到渠成",
+    "洋洋大观",
+    "平分秋色",
+    "颠三倒四",
+    "朝秦暮楚",
 ]
 
 /// 繁體 spellings of the same 成语, in the same order as `hans`.
@@ -154,6 +161,7 @@ private let hant: [String] = [
     "自給自足",
     "全心全意",
     "一心一意",
+    "一模一樣",
     "平起平坐",
     "不慌不忙",
     "所作所為",
@@ -237,7 +245,6 @@ private let hant: [String] = [
     "水落石出",
     "傾盆大雨",
     "完美無瑕",
-    "層出不窮",
     "小心翼翼",
     "威風凜凜",
     "忠心耿耿",
@@ -251,6 +258,12 @@ private let hant: [String] = [
     "源源不斷",
     "息息相關",
     "面面相覷",
+
+    "水到渠成",
+    "洋洋大觀",
+    "平分秋色",
+    "顛三倒四",
+    "朝秦暮楚",
 ]
 
 /// One 成语, spelled both ways. The two spellings are often the same string.

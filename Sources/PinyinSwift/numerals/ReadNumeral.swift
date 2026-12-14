@@ -61,18 +61,6 @@ func isInFrontOfCount(_ before: String, _ after: String, _ following: String) ->
         && before != ordinal
 }
 
-/// Where a decimal breaks into words, or `nil` where it is not one.
-///
-/// The counted part is one word, and everything from the 点 onwards stands
-/// alone: 3.14 is `sān diǎn yī sì`.
-func decimalWords(_ hanzi: String) -> [Int]? {
-    let characters = toCharacters(hanzi)
-    guard let point = characters.firstIndex(of: "点") else {
-        return nil
-    }
-    return [point] + characters.jsSlice(point).map { _ in 1 }
-}
-
 /// Read one number, with the sign that may follow it.
 func readNumber(
     _ digits: String,
@@ -93,7 +81,7 @@ func readNumber(
         return nil
     }
     // Digits read out one at a time are not a word at all.
-    let words = style == .digits ? nil : decimalWords(hanzi)
+    let words = style == .digits ? nil : readNumberWords(hanzi)
     return NumeralSegment(text: digits, reading: reading, hanzi: hanzi, style: style, words: words)
 }
 

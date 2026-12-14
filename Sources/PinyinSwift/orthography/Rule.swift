@@ -18,11 +18,20 @@ struct GroupingContext: Sendable {
     let after: [DecodedWord]
     /// The positions in the run whose reading a caller asserted.
     let hinted: Set<Int>?
+    /// Whether the punctuation after the run ends a sentence, as the 。 after
+    /// 我了解了 does. A run with nothing after it has no ending to go by.
+    let endsSentence: Bool?
 
-    init(before: [DecodedWord], after: [DecodedWord], hinted: Set<Int>? = nil) {
+    init(
+        before: [DecodedWord],
+        after: [DecodedWord],
+        hinted: Set<Int>? = nil,
+        endsSentence: Bool? = nil
+    ) {
         self.before = before
         self.after = after
         self.hinted = hinted
+        self.endsSentence = endsSentence
     }
 }
 
@@ -114,4 +123,9 @@ func splitAt(_ word: DecodedWord, _ at: Int) -> (DecodedWord, DecodedWord)? {
         head.separator = separator
     }
     return (head, part(at, characters.count))
+}
+
+/// Join a word and every word after it into one.
+func joinAll(_ head: DecodedWord, _ rest: [DecodedWord]) -> DecodedWord {
+    rest.reduce(head, join)
 }

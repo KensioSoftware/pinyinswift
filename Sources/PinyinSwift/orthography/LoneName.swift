@@ -93,7 +93,29 @@ private func isTitledAt(_ words: [DecodedWord], _ at: Int) -> Bool {
     if let title {
         return !(familyTitles.contains(title) && storyAnimals.contains(surname.text))
     }
-    return isTitledGivenName(words.jsSlice(at + 1, at + 3))
+    return isShortTitle(after, words[js: at + 2])
+        || isTitledGivenName(words.jsSlice(at + 1, at + 3))
+}
+
+/// Whether the word after a surname is a one-character title that ends the
+/// name.
+///
+/// 吴老 and 张妈. The word after the title must not be a lone noun or verb
+/// that the title could be describing instead, since 王老人 is no Mr Wang.
+private func isShortTitle(_ title: DecodedWord, _ following: DecodedWord?) -> Bool {
+    shortTitles.contains(title.text)
+        && (following == nil
+            || characterCount(following!.text) > 1
+            || isFunctionTag(following!.partOfSpeech))
+}
+
+/// jieba's tags for the particles, adverbs and the like that can follow a
+/// finished name: pinyinjs's `/^[cpdury]/u`.
+private func isFunctionTag(_ tag: String) -> Bool {
+    guard let first = tag.unicodeScalars.first else {
+        return false
+    }
+    return "cpdury".unicodeScalars.contains(first)
 }
 
 /// jieba's tags for a name, and for a character it only knows inside one:

@@ -45,6 +45,7 @@ dictionary.toTranscription("你好", system: .bopomofo)
 dictionary.convertToWadeGiles("我们去银行。")       // "Wo³-mên⁵ ch'ü⁴ yin²-hang²."
 dictionary.convertToWadeGiles("我们去银行。", options: ConvertOptions(notation: .plain))
                                                   // "Wo-mên ch'ü yin-hang."
+dictionary.convertInline("- 零 zero\n- 一 one")    // "- 零 (líng) zero\n- 一 (yī) one"
 
 readSyllable("jiù")                        // j + iou, tone 4
 writeSyllable(readSyllable("lv3")!)        // "lǚ"
@@ -93,6 +94,8 @@ These are ported:
   stay `internal` behind `convert`
 - the transcriptions (Bopomofo, Wade-Giles, Yale, Gwoyeu Romatzyh and IPA),
   `toTranscription` and `convertToWadeGiles`
+- readings written in brackets after the Chinese in a mixed text
+  (`convertInline`)
 - the numerals (`numeralHanzi`, `readNumeral`, `readNumeralHanzi`,
   `percentHanzi`, `fractionHanzi` and `cardinalHanzi`)
 - search (`match`, `candidates`, `homophonesOf`, `ReverseIndex`, `readingKey`
@@ -133,7 +136,7 @@ wants to stay on 0.1.x depends on `.upToNextMinor(from: "0.1.0")`.
 ## How it follows pinyinjs
 
 pinyinswift pins one pinyinjs version in [`pinyinjs.json`](pinyinjs.json).
-It is currently **pinyinjs 1.12.2**. The data files and the conformance file
+It is currently **pinyinjs 1.14.0**. The data files and the conformance file
 both come from that version's GitHub Release.
 
 Each pinyinjs release publishes `conformance.json` (see pinyinjs's
@@ -169,6 +172,8 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `convertCharacter(table, character, syllable)` | `table.convertCharacter(character, syllable)` |
 | `toTranscription(convertPieces(dictionary, text, options), system.word, { capitals: system.capitals })` | `dictionary.toTranscription(text, system:, options:)` |
 | `convertToWadeGiles(dictionary, text, options)` | `dictionary.convertToWadeGiles(text, options:)` |
+| `convertInline(dictionary, text, options)` | `dictionary.convertInline(text, options:)` |
+| `InlineOptions` (`ConvertOptions` fields beside `transcription`) | `InlineOptions` (`transcription`, and the `ConvertOptions` as `conversion`) |
 | `TRANSCRIPTION_SYSTEMS`, `BOPOMOFO`, `WADE_GILES`, … | `transcriptionSystems`, `TranscriptionSystem.bopomofo`, `.wadeGiles`, … |
 | `TranscriptionSystemName` (`"wade-giles"`) | `TranscriptionSystemName.wadeGiles` |
 | `{ tones: "none" }`, `{ firstTone: "none" }` | `.plain`, as `ToneNotation.plain` |
