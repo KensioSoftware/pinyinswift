@@ -60,6 +60,35 @@ private func endsWithEllipsis(_ text: String) -> Bool {
     return scalars.count >= 3 && scalars.suffix(3).allSatisfy { $0 == "." }
 }
 
+/// Quotation marks a sentence's closing mark may follow: 他说“我走了”。
+private let closingQuotes: Set<Unicode.Scalar> = ["”", "’", "」", "』"]
+
+/// Whether the text after a Han run starts by ending a sentence.
+///
+/// The 。 of 我了解了。 does, and so does the 。 of “我了解了。” inside its
+/// quotation mark and the one after it in “我了解了”。 Spaces before the mark
+/// are skipped. A comma does not end a sentence. An ellipsis does where a
+/// closing mark follows it (我了解了……！) or where it ends the text, as
+/// `isSentence` reads it: `isLast` says whether anything comes after this text.
+func startsBySentenceEnding(_ text: String, _ isLast: Bool) -> Bool {
+    // `text.trimStart().replace(/^[”’」』]*/u, "")`
+    var scalars = Substring(text).unicodeScalars.drop { $0.isJavaScriptWhitespace }
+    scalars = scalars.drop { closingQuotes.contains($0) }
+    let rest = String(String.UnicodeScalarView(scalars))
+    // `/^(?:…|\.\.\.)/u`
+    if scalars.first == "…" || scalars.prefix(3).elementsEqual("...".unicodeScalars) {
+        // `rest.replace(/^(?:…|\.)+/u, "")`
+        let tail = String(String.UnicodeScalarView(scalars.drop { $0 == "…" || $0 == "." }))
+        let after = toCharacters(tail)
+        if !after.isEmpty && isEnding(after[0], after, 0) {
+            return true
+        }
+        return isLast && endsWithEllipsis(rest)
+    }
+    let characters = toCharacters(rest)
+    return isEnding(characters[js: 0] ?? "", characters, 0)
+}
+
 /// Whether text is punctuated as a sentence rather than quoted as a word.
 func isSentence(_ text: String) -> Bool {
     let characters = toCharacters(text)

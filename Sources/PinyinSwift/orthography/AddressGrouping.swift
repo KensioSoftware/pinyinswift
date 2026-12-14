@@ -16,13 +16,14 @@ let addressPrefix = GroupingRule(
     name: "address-prefix",
     apply: { words, _, _ in
         words.enumerated().map { at, word in
-            let next = words[js: at + 1]
-            guard addressPrefixes.contains(word.text),
-                let next,
-                next.isProperNoun,
-                characterCount(next.text) == 1,
-                next.separator == nil
-            else {
+            if isAddressAt(words, at) {
+                var proper = word
+                proper.isProperNoun = true
+                return proper
+            }
+            // The surname after the prefix, where the dictionary left it
+            // unflagged.
+            guard words[js: at - 1] != nil, !word.isProperNoun, isAddressAt(words, at - 1) else {
                 return word
             }
             var proper = word
@@ -31,6 +32,27 @@ let addressPrefix = GroupingRule(
         }
     }
 )
+
+/// The common surnames the dictionary leaves unflagged that 老 and 小 address.
+///
+/// 老张 and 小刘. Left out are the ones that are a thing as often as a person
+/// after 老 or 小: 小马 is a pony, 老汤 an old stock and 小石 a pebble.
+private let addressedSurnames: Set<String> = Set(
+    toCharacters("张刘周孙罗许韩董苏谭范陶程張劉孫羅許韓蘇譚")
+)
+
+/// Whether the word at a position is a prefix addressing the name after it.
+private func isAddressAt(_ words: [DecodedWord], _ at: Int) -> Bool {
+    guard let word = words[js: at], let next = words[js: at + 1],
+        characterCount(next.text) == 1,
+        next.separator == nil,
+        word.separator == nil
+    else {
+        return false
+    }
+    return addressPrefixes.contains(word.text)
+        && (next.isProperNoun || addressedSurnames.contains(next.text))
+}
 
 /// The money units the dictionary marks as surnames.
 ///

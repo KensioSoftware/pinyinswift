@@ -39,6 +39,12 @@ func isNamingNumber(_ characters: [String?], _ at: Int) -> Bool {
     guard let after: String = characters[js: at + 1] ?? nil else {
         return false
     }
+    // 之一 is *one of*, and the 一 of 三分之一 a numerator. Neither counts what
+    // follows. The 一 of 百分之一百 opens the number 一百 and counts its 百.
+    if before == "之" {
+        let twoBefore: String? = characters[js: at - 2] ?? nil
+        return !(twoBefore == "分" && placeCharacters.contains(after))
+    }
     if namedByOne.contains(after) {
         return before != "大" && before != "小"
     }

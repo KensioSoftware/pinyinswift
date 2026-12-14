@@ -49,27 +49,32 @@ private func recut(_ group: [NumberWord]) -> [DecodedWord]? {
         return nil
     }
     let unit = group.jsAt(-1)?.unit
-    if group.count == 1,
-        unit == nil || !alwaysApart.contains(unit!) || keptWhole.contains(first.word.text)
-    {
-        return nil
-    }
     let characters = group.flatMap(\.characters)
     let reading = group.flatMap(\.word.reading)
     guard let cut = wordLengths(characters, unit) else {
         return nil
     }
+    // A word the dictionary gave whole is kept, unless it ends in a unit that
+    // is always written apart or holds a rough number: 千年 and 十月 stay, and
+    // 十七八 is `shíqī-bā`.
+    if group.count == 1 && isKeptWhole(first.word.text, unit) && !hasHyphen(cut.parts) {
+        return nil
+    }
     let unitTag = group.jsAt(-1)?.word.partOfSpeech ?? ""
     var at = 0
-    let words = cut.lengths.enumerated().map { index, length in
+    let words = cut.parts.enumerated().map { index, numberPart in
         let from = at
-        at += length
-        return part(
+        at += numberPart.length
+        var written = part(
             group,
             characters.jsSlice(from, at),
             reading.jsSlice(from, at),
             index == cut.unitAt ? unitTag : "m"
         )
+        if numberPart.isHyphenated {
+            written.separator = .hyphen
+        }
+        return written
     }
     guard var head = words[js: 0] else {
         return nil

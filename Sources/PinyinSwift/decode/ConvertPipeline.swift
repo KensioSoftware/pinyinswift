@@ -42,22 +42,7 @@ func convertWith(
         return decode(
             dictionary, run.text, contextAround(runs, read, at), withinRuns[at], options.locale)
     }
-    // Grouped once every run is decoded, because a run either side of a
-    // bracketed gloss reads on from the other.
-    let ungrouped = scored.map { $0.map(\.word) }
-    let decoded: [[ScoredWord]] = scored.enumerated().map { at, words in
-        let gloss = glossContext(runs, ungrouped, at)
-        return wordsOf(
-            words,
-            dictionary,
-            options.grouping,
-            GroupingContext(
-                before: gloss.before,
-                after: gloss.after,
-                hinted: hintedIn(withinRuns[at], runs[js: at])
-            )
-        )
-    }
+    let decoded = groupRuns(scored, runs, withinRuns, dictionary, options.grouping)
 
     for (at, run) in runs.enumerated() {
         let words = decoded[js: at] ?? []

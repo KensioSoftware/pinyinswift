@@ -10,6 +10,9 @@ private struct Span {
     let word: DecodedWord
 }
 
+/// The mark a listed part opens with where it follows a hyphen.
+private let hyphenMark = "-"
+
 /// The character span each decoded word covers, in order.
 private func spansOf(_ words: [DecodedWord]) -> [Span] {
     var at = 0
@@ -35,15 +38,22 @@ private func respace(_ covered: [DecodedWord], _ parts: [String]) -> [DecodedWor
     }
 
     var at = 0
-    return parts.map { part in
+    return parts.map { listed in
+        // A part listed with a hyphen in front is joined to the part before
+        // it with one: 中小学 is 中 and -小学, `zhōng-xiǎoxué`.
+        let isHyphenated = listed.jsHasPrefix(hyphenMark)
+        let part = isHyphenated ? listed.utf16Slice(hyphenMark.utf16.count) : listed
         let length = toCharacters(part).count
-        let written = DecodedWord(
+        var written = DecodedWord(
             text: part,
             reading: reading.jsSlice(at, at + length),
             isProperNoun: head.isProperNoun,
             partOfSpeech: head.partOfSpeech,
             isKnown: head.isKnown
         )
+        if isHyphenated {
+            written.separator = .hyphen
+        }
         at += length
         return written
     }
@@ -51,6 +61,10 @@ private func respace(_ covered: [DecodedWord], _ parts: [String]) -> [DecodedWor
 
 /// The longest listed form starting at a word, with how many words after the
 /// first it consumed.
+///
+/// A listed name followed by another proper noun is the specific of a larger
+/// name and is left whole: 长江大桥 is `Chángjiāng Dàqiáo`. Two listed names
+/// side by side are two names, 长江黄河.
 private func longestListedFrom(
     _ spans: [Span],
     _ index: Int
@@ -60,7 +74,12 @@ private func longestListedFrom(
         defer { end -= 1 }
         let covered = spans.jsSlice(index, end).map(\.word)
         let text = covered.map(\.text).joined()
-        if characterCount(text) <= longestSpacedWord {
+        let after = spans[js: end]?.word
+        let isInName =
+            spacedNames.contains(text)
+            && after?.isProperNoun == true
+            && !spacedNames.contains(after?.text ?? "")
+        if characterCount(text) <= longestSpacedWord && !isInName {
             let parts = spacedWordForms[text]
             let written = parts.flatMap { respace(covered, $0) }
             if let written {
@@ -93,33 +112,5 @@ let spacedWordList = GroupingRule(
         }
 
         return grouped
-    }
-)
-
-/// The parts of a proper name are written apart: 齐白石 is `Qí Báishí`.
-///
-/// GB/T 16159 5.1. The boundaries are CC-CEDICT's own capitalisation, and every
-/// stated boundary is cut. A person or organisation tag is still required, or
-/// an untagged person that `isDividedName` recognises.
-let nameParts = GroupingRule(
-    name: "name-parts",
-    apply: { words, dictionary, _ in
-        words.flatMap { word -> [DecodedWord] in
-            let boundaries = dictionary.lookup(word.text)?.nameBoundaries ?? []
-            if boundaries.isEmpty || !word.isProperNoun {
-                return [word]
-            }
-            if !isDividedName(word, boundaries) {
-                return [word]
-            }
-            let parts = divideAt(word, boundaries)
-            // Every part is a proper noun in its own right, so each takes a
-            // capital: `Qí Báishí`, `Běijīng Dàxué`.
-            return parts.map { part in
-                var proper = part
-                proper.isProperNoun = true
-                return proper
-            }
-        }
     }
 )
