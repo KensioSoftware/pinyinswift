@@ -81,7 +81,7 @@ private func cutOf(_ dictionary: PinyinDictionary, _ characters: [String]) -> In
 }
 
 /// The character offsets a word divides at, in order.
-private func cutsOf(_ dictionary: PinyinDictionary, _ characters: [String], _ tag: String) -> [Int]
+func compoundCutsOf(_ dictionary: PinyinDictionary, _ characters: [String], _ tag: String) -> [Int]
 {
     if characters.count < 4 {
         return []
@@ -94,7 +94,7 @@ private func cutsOf(_ dictionary: PinyinDictionary, _ characters: [String], _ ta
         return []
     }
     func inner(_ part: [String]) -> [Int] {
-        cutsOf(dictionary, part, dictionary.lookup(part.joined())?.partOfSpeech ?? "")
+        compoundCutsOf(dictionary, part, dictionary.lookup(part.joined())?.partOfSpeech ?? "")
     }
     return inner(characters.jsSlice(0, at)) + [at]
         + inner(characters.jsSlice(at)).map { at + $0 }
@@ -111,10 +111,12 @@ let compoundParts = GroupingRule(
     name: "compound-parts",
     apply: { words, dictionary, _ in
         words.flatMap { word -> [DecodedWord] in
-            if word.isProperNoun || !word.isKnown {
+            // 洋洋大观 is tagged a noun and both halves are words. The idiom
+            // list writes its hyphen, and a space here would pre-empt it.
+            if word.isProperNoun || !word.isKnown || hyphenatedIdiomForms.contains(word.text) {
                 return [word]
             }
-            let cuts = cutsOf(dictionary, toCharacters(word.text), word.partOfSpeech)
+            let cuts = compoundCutsOf(dictionary, toCharacters(word.text), word.partOfSpeech)
             return cuts.isEmpty ? [word] : divideAt(word, cuts)
         }
     }

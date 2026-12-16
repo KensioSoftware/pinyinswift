@@ -45,7 +45,7 @@ private func applyThirdTone(
 /// the whole array is taken for a single word.
 func applySandhi(
     _ syllables: [Syllable],
-    _ options: SandhiOptions = SandhiOptions(),
+    _ options: SandhiOptions = SandhiOptions(yiBu: true),
     _ grouping: SandhiGrouping? = nil,
     _ characters: [String?]? = nil
 ) -> [Syllable] {

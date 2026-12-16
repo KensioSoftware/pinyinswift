@@ -1,18 +1,23 @@
 // The port of pinyinjs's src/decode/write-run.ts.
 
 /// Write a decoded Han run as pieces, with its locale's readings and sandhi.
+///
+/// `hinted` holds the positions in the run whose reading a caller asserted.
 func writeRun(
     _ dictionary: PinyinDictionary,
     _ words: [ScoredWord],
     _ locale: ChineseLocale,
     _ written: Written,
-    _ sandhi: SandhiOptions
+    _ options: ConvertOptions = ConvertOptions(),
+    _ hinted: Set<Int> = []
 ) -> [ConvertedPiece] {
+    let sandhi = options.sandhi
     let read = words.map { readingFor(dictionary, $0.word, locale) }
-    let readings =
-        !sandhi.yiBu
-        ? read
-        : neutraliseBu(dictionary, words.map(\.word), read, locale)
+    // 不 loses its tone in a potential complement, which only the words around
+    // it can say, so it is settled before sandhi would read it as `bù`. A
+    // syllable at a position in `hinted` keeps the tone the caller gave it.
+    let readings = tonelessReadings(
+        dictionary, words.map(\.word), read, locale, options, hinted)
     let flattened = applySandhi(
         readings.flatMap { $0 },
         sandhi,

@@ -82,7 +82,7 @@ private func isNamedAt(_ words: [DecodedWord], _ at: Int) -> Bool {
 ///
 /// Directly (王先生), across the two words a title can decode as (王小二), or
 /// after a one-character given name (李民先生). A kinship term does not make a
-/// name of a story's animal, since 熊妈妈 is a mother bear.
+/// name of a story's animal, since 熊妈妈 and 熊妈 are a mother bear.
 private func isTitledAt(_ words: [DecodedWord], _ at: Int) -> Bool {
     guard let surname = words[js: at], let after = words[js: at + 1] else {
         return false
@@ -91,9 +91,9 @@ private func isTitledAt(_ words: [DecodedWord], _ at: Int) -> Bool {
         surnameTitles.contains(text)
     }
     if let title {
-        return !(familyTitles.contains(title) && storyAnimals.contains(surname.text))
+        return !isStoryParent(surname.text, title)
     }
-    return isShortTitle(after, words[js: at + 2])
+    return (!isStoryParent(surname.text, after.text) && isShortTitle(after, words[js: at + 2]))
         || isTitledGivenName(words.jsSlice(at + 1, at + 3))
 }
 

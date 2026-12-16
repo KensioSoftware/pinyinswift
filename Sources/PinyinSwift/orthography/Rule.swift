@@ -21,17 +21,32 @@ struct GroupingContext: Sendable {
     /// Whether the punctuation after the run ends a sentence, as the 。 after
     /// 我了解了 does. A run with nothing after it has no ending to go by.
     let endsSentence: Bool?
+    /// Whether the punctuation after the run ends a clause: a mark that ends
+    /// a sentence, or a comma, semicolon or colon.
+    let endsClause: Bool?
+    /// The character written before the run, spaces aside, or the empty
+    /// string where the run opens the text.
+    let markBefore: String?
+    /// The character written after the run, spaces aside, or the empty string
+    /// where the run closes the text.
+    let markAfter: String?
 
     init(
         before: [DecodedWord],
         after: [DecodedWord],
         hinted: Set<Int>? = nil,
-        endsSentence: Bool? = nil
+        endsSentence: Bool? = nil,
+        endsClause: Bool? = nil,
+        markBefore: String? = nil,
+        markAfter: String? = nil
     ) {
         self.before = before
         self.after = after
         self.hinted = hinted
         self.endsSentence = endsSentence
+        self.endsClause = endsClause
+        self.markBefore = markBefore
+        self.markAfter = markAfter
     }
 }
 

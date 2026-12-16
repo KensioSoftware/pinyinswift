@@ -42,7 +42,29 @@ private func cutAfter(_ word: DecodedWord, _ characters: [String], _ at: Int) ->
 }
 
 /// The parts a set phrase is written in, or the phrase whole.
+/// 点儿 after an adjective, *a little more so*, in both scripts.
+private let aLittle: Set<String> = ["点儿", "點兒"]
+
+/// Where a word is an adjective and 点儿, the offset of the 点儿.
+///
+/// 快点儿 is `kuài diǎnr` (6.1.3 writes 些, 一些, 点儿 and 一点儿 apart from
+/// the adjective). jieba holds 快点儿 and 早点儿 as adverbs. The head has to be
+/// one character tagged an adjective, which leaves 有点儿 and 差点儿 whole.
+private func littleMoreAt(
+    _ word: DecodedWord, _ characters: [String], _ dictionary: PinyinDictionary
+) -> Int? {
+    let head = characters[js: 0] ?? ""
+    return word.partOfSpeech == "d"
+        && aLittle.contains(characters.jsSlice(1).joined())
+        && dictionary.lookup(head)?.partOfSpeech == "a"
+        ? 1
+        : nil
+}
+
 private func phraseParts(_ word: DecodedWord, _ dictionary: PinyinDictionary) -> [DecodedWord] {
+    if let little = littleMoreAt(word, toCharacters(word.text), dictionary) {
+        return cutAfter(word, toCharacters(word.text), little) ?? [word]
+    }
     if !phraseTags.contains(word.partOfSpeech) || !word.isKnown {
         return [word]
     }

@@ -110,7 +110,7 @@ func saidNumeral(
         + (following == nil ? [] : [around.followingCharacter])
     let said = applySandhi(
         leading + reading.jsSlice(0, quantity) + trailing,
-        sandhi ?? SandhiOptions(),
+        sandhi ?? SandhiOptions(yiBu: true),
         nil,
         characters
     )

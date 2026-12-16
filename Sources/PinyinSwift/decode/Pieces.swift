@@ -80,7 +80,7 @@ func sourcesOf(_ word: String, _ reading: [Syllable]) -> [String?] {
 /// Write one word's syllables as pieces.
 func writeWord(
     _ reading: [Syllable],
-    _ confidence: [ReadingConfidence],
+    _ confidence: [ReadingConfidence?],
     _ word: DecodedWord,
     _ written: Written
 ) -> [ConvertedPiece] {
@@ -99,7 +99,7 @@ func writeWord(
             text: at == 0 && isCapitalised ? capitaliseWord(spelling) : spelling,
             syllable: reading[js: at],
             source: sources[js: at] ?? nil,
-            confidence: confidence[js: at]
+            confidence: confidence[js: at] ?? nil
         )
     }
 }

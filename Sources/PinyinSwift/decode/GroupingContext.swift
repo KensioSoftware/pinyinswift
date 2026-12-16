@@ -16,8 +16,22 @@ private func groupingContext(
         before: gloss.before,
         after: gloss.after,
         hinted: hintedIn(within, runs[js: at]),
-        endsSentence: endsSentenceAfter(runs, at)
+        endsSentence: endsSentenceAfter(runs, at),
+        endsClause: endsSentenceAfter(runs, at)
+            || startsByClauseEnding(runs[js: at + 1]?.text ?? ""),
+        markBefore: nearestMark(runs.jsSlice(0, at).reversed(), -1),
+        markAfter: nearestMark(runs.jsSlice(at + 1), 0)
     )
+}
+
+/// The character of the nearest run that holds more than spaces.
+///
+/// `runs` are ordered outwards from the run in question. `end` is the
+/// character wanted from the run found: 0 for its first and -1 for its last.
+private func nearestMark(_ runs: [TextRun], _ end: Int) -> String {
+    let nearest = runs.first { !$0.text.jsTrimmed.isEmpty }
+    let characters = toCharacters(nearest?.text.jsTrimmed ?? "")
+    return (end < 0 ? characters.jsAt(end) : characters[js: end]) ?? ""
 }
 
 /// Whether the run after a Han run ends a sentence where it starts.

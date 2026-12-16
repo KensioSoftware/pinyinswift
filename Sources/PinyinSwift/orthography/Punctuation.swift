@@ -103,9 +103,32 @@ private func closesSpacedMark(_ characters: [String], _ at: Int) -> Bool {
 private let openingQuotes: Set<Unicode.Scalar> = ["“", "‘", "「", "『", "《", "〈"]
 private let closingQuotes: Set<Unicode.Scalar> = ["”", "’", "」", "』", "》", "〉"]
 
+/// Whether the closing mark at a position ends a quotation.
+///
+/// `’` is also the English apostrophe, and `don’t` and `l’homme` have letters
+/// either side of it just as `‘cí’word` does. It closes a quotation only when a
+/// `‘` before it is still open. The other closing marks always do, even when
+/// the opening mark is in text not passed here.
+private func closesQuotation(_ closer: String, _ characters: [String], _ at: Int) -> Bool {
+    if closer != "’" {
+        return soleScalar(closer).map { closingQuotes.contains($0) } ?? false
+    }
+    var before = at - 1
+    while before >= 0 {
+        if characters[before] == "‘" {
+            return true
+        }
+        if characters[before] == "’" {
+            return false
+        }
+        before -= 1
+    }
+    return false
+}
+
 /// Whether a character is part of a word: a letter or a digit, as
 /// `/[\p{L}\p{N}]/u` tests it.
-private func isWordCharacter(_ character: String?) -> Bool {
+func isWordCharacter(_ character: String?) -> Bool {
     guard let character else {
         return false
     }
@@ -154,8 +177,7 @@ private let latinCharacters: RewriteCharacters = { characters in
         }
         if isClosing(character) {
             let isBeforeWord =
-                (soleScalar(character).map { closingQuotes.contains($0) } ?? false)
-                && isWordCharacter(next)
+                isWordCharacter(next) && closesQuotation(character, characters, at)
             return isBeforeWord || (closesSpacedMark(characters, at) && isSpacedBefore(next))
                 ? "\(character) "
                 : character

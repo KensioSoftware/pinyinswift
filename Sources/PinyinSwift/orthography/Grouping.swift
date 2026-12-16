@@ -8,6 +8,7 @@
 /// The hyphens come last, because every rule before them moves word boundaries
 /// and a hyphen is a statement about where a boundary ended up.
 let groupingRules: [GroupingRule] = [
+    sayingParts,
     particlePhrases,
     durativePhrases,
     verbComplements,
@@ -25,6 +26,7 @@ let groupingRules: [GroupingRule] = [
     placeGenerics,
     namePartsRule,
     compoundParts,
+    prefixesJoined,
     abbreviationChains,
     spacedWordList,
     titledName,
@@ -35,6 +37,7 @@ let groupingRules: [GroupingRule] = [
     aabbReduplication,
     doubledSyllable,
     idiomHyphens,
+    interjections,
 ]
 
 /// Run the 分词连写 rules over a decoded run.

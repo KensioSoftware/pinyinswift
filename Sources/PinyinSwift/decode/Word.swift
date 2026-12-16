@@ -37,7 +37,9 @@ enum WordSeparator: String, Hashable, Sendable {
 /// A decoded word with the confidence of each of its syllables.
 struct ScoredWord: Sendable {
     var word: DecodedWord
-    var confidence: [ReadingConfidence]
+    /// One per syllable. An entry is nil for a syllable a grouping rule read
+    /// again, since the decode's choice was about the reading it replaced.
+    var confidence: [ReadingConfidence?]
 }
 
 /// A reading the decode considered for a stretch and rejected.
