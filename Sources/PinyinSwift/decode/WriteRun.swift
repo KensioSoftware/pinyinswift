@@ -16,8 +16,9 @@ func writeRun(
     // 不 loses its tone in a potential complement, which only the words around
     // it can say, so it is settled before sandhi would read it as `bù`. A
     // syllable at a position in `hinted` keeps the tone the caller gave it.
-    let readings = tonelessReadings(
-        dictionary, words.map(\.word), read, locale, options, hinted)
+    var toneless = options
+    toneless.locale = locale
+    let readings = tonelessReadings(dictionary, words.map(\.word), read, toneless, hinted)
     let flattened = applySandhi(
         readings.flatMap { $0 },
         sandhi,

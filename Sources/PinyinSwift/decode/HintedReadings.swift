@@ -1,16 +1,17 @@
 // The port of pinyinjs's src/decode/hinted-readings.ts.
 
 /// A run's readings with the tone taken off each 不 and 方位词 the options
-/// name, except at a position in `hinted`.
+/// name, except at a position in `hinted`. The options' locale decides
+/// whether any tone comes off.
 func tonelessReadings(
     _ dictionary: PinyinDictionary,
     _ words: [DecodedWord],
     _ read: [[Syllable]],
-    _ locale: ChineseLocale,
     _ options: ConvertOptions,
     _ hinted: Set<Int>
 ) -> [[Syllable]] {
-    keepHinted(
+    let locale = options.locale
+    return keepHinted(
         words,
         read,
         neutraliseLocalisers(
