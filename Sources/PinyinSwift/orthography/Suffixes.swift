@@ -10,10 +10,12 @@ private let suffixTag = "k"
 /// dictionary attached to anything.
 let suffixes = GroupingRule(
     name: "suffixes",
-    apply: { words, _, _ in
+    apply: { words, dictionary, _ in
         joinBackwards(words) { word, head in
             word.partOfSpeech == suffixTag
                 || isQualitySuffix(word, head)
+                || isErhuaOf(word, head, dictionary)
+                || isSubstanceSuffix(word, head)
                 || isSpeechOf(word, head)
         }
     }
@@ -29,6 +31,41 @@ private func isQualitySuffix(_ word: DecodedWord, _ head: DecodedWord) -> Bool {
         && !head.isProperNoun
         && head.reading.count >= 2
         && startsWithAny(head.partOfSpeech, "nva")
+}
+
+/// The 儿 of 儿化, in both scripts.
+private let erhuaEndings: Set<String> = ["儿", "兒"]
+private let aLittleDian: Set<String> = ["点", "點"]
+
+/// Whether a word is the 儿化 end of a word the dictionary holds without 儿.
+///
+/// 脚印儿 is `jiǎoyìnr` (6.1.9). The dictionary holds 脚印 and 印儿 and no
+/// 脚印儿, so the decode reads 脚 and 印儿. The two are one word where the
+/// characters without the 儿 make a tagged word. 点儿 is left out: it is *a
+/// little* after any verb, and 要点儿 is no 要点.
+private func isErhuaOf(
+    _ word: DecodedWord, _ head: DecodedWord, _ dictionary: PinyinDictionary
+) -> Bool {
+    let characters = toCharacters(word.text)
+    let stem = characters.jsSlice(0, -1)
+    return !stem.isEmpty
+        && erhuaEndings.contains(characters.jsAt(-1) ?? "")
+        && !aLittleDian.contains(stem.joined())
+        && word.reading.count == stem.count
+        && word.separator == nil
+        && !head.isProperNoun
+        && (dictionary.lookup(head.text + stem.joined())?.partOfSpeech ?? "") != ""
+}
+
+/// Whether a word is 素 naming the substance of the noun before it.
+///
+/// 鱼腥草素 is `yúxīngcǎosù` (5.3). After a verb 素 is plain food (吃素), so
+/// the word before has to be a noun of two characters or more.
+private func isSubstanceSuffix(_ word: DecodedWord, _ head: DecodedWord) -> Bool {
+    word.text == "素"
+        && !head.isProperNoun
+        && head.reading.count >= 2
+        && head.partOfSpeech == "n"
 }
 
 /// Whether a word is 话 naming the speech of the place before it.

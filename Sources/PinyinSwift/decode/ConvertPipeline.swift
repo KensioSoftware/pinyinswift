@@ -15,7 +15,7 @@ func convertWith(
     let sandhi = options.sandhi
     var converted: [ConvertedPiece] = []
 
-    let runs = splitRuns(text)
+    let runs = hyphenateDates(splitRuns(text), options.grouping)
     // An empty list of hints decodes the same as none.
     let hints = options.readings.isEmpty ? nil : resolveHints(options.readings)
     // Where each run starts, in code points.
@@ -47,7 +47,8 @@ func convertWith(
     for (at, run) in runs.enumerated() {
         let words = decoded[js: at] ?? []
         if run.isHan {
-            converted += writeRun(dictionary, words, options.locale, written, sandhi)
+            let hinted = hintedIn(withinRuns[at], run)
+            converted += writeRun(dictionary, words, options.locale, written, options, hinted)
             continue
         }
         converted += writeNumbers(

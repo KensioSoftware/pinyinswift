@@ -25,7 +25,11 @@ private let results: Set<String> = ["够", "夠", "好", "完", "饱", "飽", "�
 private let infixClassifiers: Set<String> = ["个", "個"]
 private let durations: [[String]] = ["小时", "小時", "钟头", "鐘頭", "天", "夜", "晚上", "会儿", "會兒"].map(
     toCharacters)
-private let infixCountedUnits: [[String]] = ["下", "年", "周", "週", "星期", "个月", "個月"].map(toCharacters)
+/// The verbal measures 次, 回, 遍 and 趟 count behind a numeral as well
+/// (理过三次发).
+private let infixCountedUnits: [[String]] = [
+    "下", "次", "回", "遍", "趟", "年", "周", "週", "星期", "个月", "個月",
+].map(toCharacters)
 private let dian: Set<String> = ["点", "點"]
 private let er: Set<String> = ["儿", "兒"]
 
@@ -186,4 +190,31 @@ func widelySeparatedSyllableAt(_ context: EdgeContext, _ at: Int) -> Syllable? {
         return modifiesWhatFollows(context, at) ? nil : entry.reading[1]
     }
     return nil
+}
+
+/// Whether the character at a position is the head of a 离合词 whose tail
+/// stands further on.
+///
+/// 理过三次发 has 理发 parted around 过三次. jieba tags 理 a noun, so a rule
+/// that asks for a verb in front of the 过 finds none, and the compound is the
+/// evidence that 理 is one here.
+func headsSeparatedCompound(_ context: EdgeContext, _ head: Int) -> Bool {
+    let characters = context.characters
+    if head < 0 {
+        return false
+    }
+    var tail = head + 2
+    while tail < characters.count && tail <= head + 1 + widestInfix {
+        defer { tail += 1 }
+        let word = "\(characters[js: head] ?? "")\(characters[js: tail] ?? "")"
+        if let entry = context.dictionary.lookup(word),
+            entry.reading.count == 2,
+            entry.partOfSpeech.jsHasPrefix(verbTag),
+            isInfix(characters.jsSlice(head + 1, tail)),
+            isObject(context, tail)
+        {
+            return true
+        }
+    }
+    return false
 }

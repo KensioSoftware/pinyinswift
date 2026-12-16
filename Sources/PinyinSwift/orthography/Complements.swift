@@ -42,16 +42,15 @@ private let movingVerbs: Set<String> = Set(
     )
 )
 
-/// The verbs 为 follows as a complement, read `wéi`: 选为 *elect as*, 化为
-/// *turn into*.
-private let becomingVerbs: Set<String> = Set(
-    toCharacters(
-        "选選化评評定改升译譯封转轉誉譽贬貶列视視称稱变變分立判命尊拜推聘降并併合划劃折写寫读讀"
-    )
-)
-
 private let directions: Set<String> = Set(toCharacters("来來去"))
-private let becoming: Set<String> = Set(toCharacters("为為"))
+
+/// 上 and 下, which are complements where a 了 follows them.
+///
+/// Either is a verb of its own after most verbs (去上课, 想下车). With 了 after
+/// it and a one-syllable verb in front, it is the direction that verb moves
+/// in: 闭上了眼睛 is `bìshangle yǎnjing` and 播下了种子 is `bōxiàle zhǒngzi`.
+private let perfectedDirections: Set<String> = Set(toCharacters("上下"))
+private let perfective = "了"
 
 /// Whether a word is a single character read as a single syllable.
 private func isSingle(_ word: DecodedWord) -> Bool {
@@ -62,11 +61,20 @@ private func isSingle(_ word: DecodedWord) -> Bool {
 }
 
 /// Whether a complement is written solid with the verb before it.
-private func isComplementOf(_ word: DecodedWord, _ verb: DecodedWord) -> Bool {
+private func isComplementOf(
+    _ word: DecodedWord, _ verb: DecodedWord, _ next: DecodedWord?
+)
+    -> Bool
+{
     if !isSingle(word) || !isSingle(verb) || word.separator != nil {
         return false
     }
-    if becoming.contains(word.text) {
+    if perfectedDirections.contains(word.text) {
+        return next?.text == perfective
+            && verbTags.contains(verb.partOfSpeech)
+            && !governingVerbs.contains(verb.text)
+    }
+    if becomingWei.contains(word.text) {
         return becomingVerbs.contains(verb.text)
     }
     if directions.contains(word.text) {
@@ -78,25 +86,11 @@ private func isComplementOf(_ word: DecodedWord, _ verb: DecodedWord) -> Bool {
         && word.reading[js: 0]?.tone != .neutral
 }
 
-/// The complement as it is read: 为 after a verb is `wéi`. A reading the
-/// caller asserted is kept.
-private func asComplement(_ word: DecodedWord, _ isHinted: Bool) -> DecodedWord {
-    guard becoming.contains(word.text), !isHinted else {
-        return word
-    }
-    var complement = word
-    complement.reading = word.reading.map { syllable in
-        var rising = syllable
-        rising.tone = .second
-        return rising
-    }
-    return complement
-}
-
 /// 搞坏 is `gǎohuài`, 走来 `zǒulái` and 选为 `xuǎnwéi`.
 ///
 /// Only two single syllables are joined, and only once: the verb has to stand
-/// as a word of its own, so 吃完 takes no third syllable.
+/// as a word of its own, so 吃完 takes no third syllable. A 为 after a longer
+/// verb is read `wéi` and left apart (see ``completesLongVerb(_:_:)``).
 let verbComplements = GroupingRule(
     name: "verb-complements",
     apply: { words, _, context in
@@ -104,15 +98,19 @@ let verbComplements = GroupingRule(
         var grouped: [DecodedWord] = []
         var isJoined = false
         var offset = 0
-        for word in words {
+        for (at, word) in words.enumerated() {
             let start = offset
             offset += characterCount(word.text)
-            if let head = grouped.last, !isJoined, isComplementOf(word, head) {
+            if let head = grouped.last, !isJoined, isComplementOf(word, head, words[js: at + 1]) {
                 grouped[grouped.count - 1] = join(head, asComplement(word, hinted.contains(start)))
                 isJoined = true
                 continue
             }
-            grouped.append(word)
+            if let head = grouped.last, completesLongVerb(word, head) {
+                grouped.append(asComplement(word, hinted.contains(start)))
+            } else {
+                grouped.append(word)
+            }
             isJoined = false
         }
         return grouped

@@ -104,6 +104,13 @@ extension ConformanceRunners {
                 if let thirdTone = value["thirdTone"]?.boolValue {
                     options.sandhi.thirdTone = thirdTone
                 }
+            case "tonelessBu":
+                options.tonelessBu = try enumValue(value, index)
+            case "tonelessLocalisers":
+                guard let flag = value.boolValue else {
+                    throw ArgumentError(expected: "a boolean tonelessLocalisers", at: index)
+                }
+                options.tonelessLocalisers = flag
             case "readings":
                 options.readings = try hints(value, index)
             default:

@@ -1,99 +1,83 @@
 // The port of pinyinjs's src/orthography/aspect-particles.ts: the aspect
 // particles 了, 着 and 过, which attach to the verb in front.
 
-/// jieba's tags for the aspect particles 了, 着 and 过.
-private let aspectTags: Set<String> = ["ul", "uz", "ug"]
-
-/// Whether a word is one an aspect particle can attach to.
-///
-/// jieba's verb tags all begin `v`; an adjective takes one too, as 好了 does.
-/// Anything else in front of a 了 is a sentence-final 了 rather than an aspect
-/// marker, and is written on its own: 我还给你了 is `Wǒ huángěi nǐ le`, not
-/// `nǐle`.
-private func isAspectHost(_ word: DecodedWord) -> Bool {
-    word.partOfSpeech.jsHasPrefix("v") || word.partOfSpeech == "a"
-}
-
-/// jieba's tag for 着, and the catch-all tag it gives thousands of characters.
-///
-/// 穿 is tagged `zg`, and so are 很 and 块, which no aspect particle follows. A
-/// `zg` word takes 着 alone: 穿着 is `chuānzhe`, the way 看着 is `kànzhe`.
-private let durativeTag = "uz"
-private let catchAllTag = "zg"
+/// jieba's tag for the experiential 过.
+private let experientialTag = "ug"
 
 /// The durative particle in both scripts.
 private let durativeText: Set<String> = ["着", "著"]
 
-/// Whether a word is the durative particle.
+/// Whether a word is the durative particle: 着 or 著 read toneless `zhe`.
 ///
-/// jieba tags 着 `uz` and the 繁體 著 `n`, after 著 `zhù` *a written work*. A 著
-/// the decode read neutral `zhe` is the particle whatever its tag.
+/// jieba tags 着 `uz` and the 繁體 著 `n`, after 著 `zhù` *a written work*. The
+/// reading decides it, since the 着 of 睡不着 is `zháo` under the same tag.
 private func isDurative(_ word: DecodedWord) -> Bool {
-    if word.partOfSpeech == durativeTag {
-        return true
-    }
-    let syllable = word.reading[js: 0]
-    return durativeText.contains(word.text)
-        && word.reading.count <= 1
-        && syllable?.initial == .zh
-        && syllable?.final == .e
-        && syllable?.tone == .neutral
+    durativeText.contains(word.text) && isToneless(word, .zh, .e)
 }
 
 /// Whether a particle attaches to the word in front of it.
-private func attachesTo(_ word: DecodedWord, _ head: DecodedWord) -> Bool {
+///
+/// 着 and 了 attach to any host. The decode reads 过 toneless after a word it
+/// knows for a verb, and that 过 attaches to any host as well. A 过 read `guò`
+/// is the verb unless the word in front is tagged one: 路过北京 is `lùguò
+/// Běijīng`.
+///
+/// A 着 before 了 is the verb `zháo` (着了迷, 着了火) whatever the decode read,
+/// and stays apart.
+private func attachesTo(_ word: DecodedWord, _ head: DecodedWord, _ next: DecodedWord?) -> Bool {
     if isDurative(word) {
-        return isAspectHost(head)
-            || head.partOfSpeech == catchAllTag
-            || experiencing.contains(head.text)
+        return isHost(head) && !(next.map(isLe) ?? false)
     }
-    return aspectTags.contains(word.partOfSpeech)
-        && (isAspectHost(head) || isVerbalPreposition(word, head))
+    if isLe(word) {
+        return next == nil ? isTaggedHost(head) : isHost(head)
+    }
+    if word.partOfSpeech != experientialTag {
+        return false
+    }
+    return isToneless(word, .g, .uo) ? isHost(head) : isTaggedVerbal(head)
 }
 
-/// 过 in both scripts, which jieba tags as the aspect particle. Before 着 it
-/// is the verb: 过着幸福的生活 is `guòzhe xìngfú de shēnghuó`.
-private let experiencing: Set<String> = ["过", "過"]
-
-/// jieba's tag for a preposition, and the tag of 了.
-private let prepositionTag = "p"
-private let perfectiveTag = "ul"
-
-/// Whether a 了 follows a two-character word jieba tags a preposition.
+/// 得 in front of 了 is the verb `dé`: 得了重感冒 is `déle zhòng gǎnmào`.
 ///
-/// 通过 and 经过 are tagged `p` and are verbs as well. No 了 follows a
-/// preposition, so the word before one is the verb: 讨论并通过了 is `tǎolùn
-/// bìng tōngguòle`.
-private func isVerbalPreposition(_ word: DecodedWord, _ head: DecodedWord) -> Bool {
-    word.partOfSpeech == perfectiveTag
-        && head.partOfSpeech == prepositionTag
-        && head.reading.count == 2
+/// The decode reads a lone 得 as the toneless particle. A reading the caller
+/// asserted is kept.
+private func asHost(_ head: DecodedWord, _ word: DecodedWord, _ isHinted: Bool) -> DecodedWord {
+    if head.text != "得" || !isToneless(head, .d, .e) || !isLe(word) || isHinted {
+        return head
+    }
+    var verb = head
+    verb.reading = head.reading.map { syllable in
+        var rising = syllable
+        rising.tone = .second
+        return rising
+    }
+    return verb
 }
 
-/// Whether a word is a 了 `le` that could end a sentence.
-///
-/// GB/T 16159 6.1.4.4 attaches 了 to its verb, and its note writes apart a 了
-/// at the end of a sentence, which is the modal particle as well: 我了解了 is
-/// `Wǒ liǎojiě le`, and 他看了三本书 keeps `kànle`. Whether the 了 is the last
-/// word before a sentence's closing mark is the caller's to say.
-private func isSentenceFinalLe(_ word: DecodedWord) -> Bool {
-    let syllable = word.reading[js: 0]
-    return word.text == "了"
-        && word.reading.count <= 1
-        && syllable?.initial == .l
-        && syllable?.final == .e
-        && syllable?.tone == .neutral
-}
-
-/// 了, 着 and 过 attach to the verb in front of them, except a 了 that ends a
-/// sentence: 他看了三本书 is `Tā kànle sān běn shū`, and 我了解了。 is `Wǒ
+/// 了, 着 and 过 attach to the word in front of them, except a 了 that closes
+/// a clause: 他看了三本书 is `Tā kànle sān běn shū`, and 我了解了。 is `Wǒ
 /// liǎojiě le.`
 let aspectParticles = GroupingRule(
     name: "aspect-particles",
     apply: { words, _, context in
-        guard let last = words.last, context?.endsSentence == true, isSentenceFinalLe(last) else {
-            return joinBackwards(words, attachesTo)
+        let closing = closingLeIn(words, context?.endsClause == true)
+        let hinted = context?.hinted ?? []
+        var grouped: [DecodedWord] = []
+        var offset = 0
+        var headStart = 0
+        for (at, word) in words.enumerated() {
+            let start = offset
+            offset += characterCount(word.text)
+            if let head = grouped.last, at != closing,
+                attachesTo(word, head, words[js: at + 1])
+            {
+                grouped[grouped.count - 1] = join(
+                    asHost(head, word, hinted.contains(headStart)), word)
+                continue
+            }
+            grouped.append(word)
+            headStart = start
         }
-        return joinBackwards(words.jsSlice(0, -1), attachesTo) + [last]
+        return grouped
     }
 )

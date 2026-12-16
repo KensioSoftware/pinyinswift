@@ -57,20 +57,64 @@ private func splitAabbAt(_ words: [DecodedWord], _ at: Int) -> Int {
     return 0
 }
 
+/// Whether two syllables are spelled alike, whatever their tones.
+private func isSameSpelling(_ one: Syllable, _ other: Syllable) -> Bool {
+    one.initial == other.initial && one.final == other.final
+}
+
+/// The reading an AABB takes from the word it doubles, or its own.
+///
+/// 漂漂亮亮 doubles 漂亮 `piàoliang` and arrives as 漂, 漂亮 and 亮, the first
+/// 漂 read `piāo` as the verb it is alone. GB/T 16159-2012 6.5 prints
+/// `piàopiàoliàngliàng`: each half reads as it does in the word, and a
+/// syllable the word says without a tone takes back the tone the decode gave
+/// that character where it stood alone.
+private func readFromBase(_ joined: DecodedWord, _ dictionary: PinyinDictionary) -> DecodedWord {
+    let characters = toCharacters(joined.text)
+    let base =
+        dictionary.lookup((characters[js: 0] ?? "") + (characters[js: 2] ?? ""))?.reading ?? []
+    guard let head = base[js: 0], let tail = base[js: 1] else {
+        return joined
+    }
+    let toned =
+        tail.tone == .neutral
+        ? joined.reading.jsSlice(2).first { isSameSpelling($0, tail) && $0.tone != .neutral }
+        : tail
+    guard let toned else {
+        return joined
+    }
+    var read = joined
+    read.reading = [head, head, toned, toned]
+    return read
+}
+
+/// Whether the caller asserted one of the four syllables from `offset`.
+private func holdsHint(_ hinted: Set<Int>, _ offset: Int) -> Bool {
+    (0..<4).contains { hinted.contains(offset + $0) }
+}
+
 /// 来来往往 is `láiláiwǎngwǎng`: an AABB reduplication is one word.
 ///
 /// GB/T 16159-2012 5.4 writes 重叠并列 solid, where the 1996 edition wrote a
 /// hyphen between the halves. An AABB the dictionary holds decodes as one word
-/// and needs nothing. This joins the ones the decode cut through a half.
+/// and needs nothing. This joins the ones the decode cut through a half, and
+/// reads them from the word they double (see ``readFromBase(_:_:)``). An AABB
+/// holding a syllable the caller asserted keeps the readings it came with.
 let aabbReduplication = GroupingRule(
     name: "aabb-reduplication",
-    apply: { words, _, _ in
+    apply: { words, dictionary, context in
+        let hinted = context?.hinted ?? []
         var grouped: [DecodedWord] = []
         var at = 0
+        var offset = 0
         while at < words.count {
-            let count = max(splitAabbAt(words, at), 1)
+            let found = splitAabbAt(words, at)
+            let count = max(found, 1)
             let taken = words.jsSlice(at, at + count)
-            grouped.append(joinAll(taken[0], taken.jsSlice(1)))
+            let joined = joinAll(taken[0], taken.jsSlice(1))
+            grouped.append(
+                found > 0 && !holdsHint(hinted, offset) ? readFromBase(joined, dictionary) : joined)
+            offset += toCharacters(joined.text).count
             at += count
         }
         return grouped

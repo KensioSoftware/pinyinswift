@@ -17,12 +17,24 @@ func wordsOf(
 }
 
 /// Carry each syllable's confidence over to the grouped words.
+///
+/// 分词连写 moves word boundaries, and a few rules also replace a reading:
+/// 漂漂亮亮 takes the tones of 漂亮. The confidence describes the reading the
+/// decode chose, and a replaced syllable reports none.
 private func regroup(_ decoded: [ScoredWord], _ grouped: [DecodedWord]) -> [ScoredWord] {
     let confidence = decoded.flatMap(\.confidence)
+    let chosen = decoded.flatMap(\.word.reading)
     var at = 0
     return grouped.map { word in
-        let held = confidence.jsSlice(at, at + word.reading.count)
+        let from = at
         at += word.reading.count
+        let held: [ReadingConfidence?] = word.reading.enumerated().map { within, syllable in
+            guard let decodedAs = chosen[js: from + within], isSameSyllable(syllable, decodedAs)
+            else {
+                return nil
+            }
+            return confidence[js: from + within] ?? nil
+        }
         return ScoredWord(word: word, confidence: held)
     }
 }

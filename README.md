@@ -29,7 +29,7 @@ dictionary.segment("你好")                         // 你 at 0, 好 at 1
 
 let hint = try ReadingHint(word: "太长", reading: "tài cháng")
 dictionary.convert("这篇文章不太长。", options: ConvertOptions(readings: [hint]))
-                                                  // "Zhè piān wénzhāng bú tài cháng."
+                                                  // "Zhè piān wénzhāng bù tài cháng."
 
 let tables = try ScriptTables()
 dictionary.toScript("我的头发", tables: tables, options: ScriptOptions(to: .zhHant))
@@ -136,7 +136,7 @@ wants to stay on 0.1.x depends on `.upToNextMinor(from: "0.1.0")`.
 ## How it follows pinyinjs
 
 pinyinswift pins one pinyinjs version in [`pinyinjs.json`](pinyinjs.json).
-It is currently **pinyinjs 1.14.0**. The data files and the conformance file
+It is currently **pinyinjs 1.15.1**. The data files and the conformance file
 both come from that version's GitHub Release.
 
 Each pinyinjs release publishes `conformance.json` (see pinyinjs's
@@ -165,6 +165,7 @@ Swift or Foundation, and calls that take a dictionary, which are methods on it:
 | `ConvertOptions` (an object of optional fields) | `ConvertOptions` (a struct whose fields start at pinyinjs's defaults) |
 | `ReadingHints` (`{ word: reading }`, `{ word, reading }`, `{ at, reading }`) | `[ReadingHint]` (`ReadingHint(word:reading:)`, `ReadingHint(at:reading:)`) |
 | `ToneNotation` `"none"` | `ToneNotation.plain` |
+| `TonelessBu` (`"words"`, `"phrases"`, `"all"`, `"never"`) | `TonelessBu.words`, `.phrases`, `.all`, `.never` |
 | `readScriptTables(text)`, `ScriptTables` | `ScriptTables()`, `ScriptTables(directory:)`, `ScriptTables(text:)` |
 | `toScript(dictionary, tables, text, options)` | `dictionary.toScript(text, tables:, options:)` |
 | `toScriptPieces(dictionary, tables, text, options)` | `dictionary.toScriptPieces(text, tables:, options:)` |

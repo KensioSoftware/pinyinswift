@@ -55,7 +55,7 @@ struct InlineTests {
 
     @Test("A number at the start of a stretch is read with the sentence after it")
     func numberAtStart() throws {
-        #expect(try inline("1。银行") == "1。银行 (Yì. Yínháng)")
+        #expect(try inline("1。银行") == "1。银行 (Yī. Yínháng)")
     }
 
     @Test("A full stop after the hanzi stays in the English")
@@ -132,7 +132,21 @@ struct InlineTests {
 
     @Test("Digits written against the hanzi are read with them")
     func digitsAgainstHanzi() throws {
-        #expect(try inline("buy 1个 now") == "buy 1个 (yí gè) now")
+        #expect(try inline("buy 1个 now") == "buy 1个 (yī gè) now")
+    }
+
+    @Test("Hanzi the dictionary cannot read get no brackets, and a second run changes nothing")
+    func unreadable() throws {
+        // Given a character the dictionary has no reading for
+        let texts = ["𠀀", "x 𠀀 y", "𠀀银行"]
+
+        // When each is converted, and the result converted again
+        let once = try texts.map { try inline($0) }
+        let twice = try once.map { try inline($0) }
+
+        // Then it gains no brackets of its own, and a second run changes nothing
+        #expect(once == ["𠀀", "x 𠀀 y", "𠀀银行 (𠀀 yínháng)"])
+        #expect(twice == once)
     }
 
     @Test("Latin letters end a stretch, because a conversion would run them together")

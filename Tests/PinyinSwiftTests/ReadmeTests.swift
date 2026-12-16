@@ -21,7 +21,7 @@ struct ReadmeTests {
         let hint = try ReadingHint(word: "太长", reading: "tài cháng")
         #expect(
             dictionary.convert("这篇文章不太长。", options: ConvertOptions(readings: [hint]))
-                == "Zhè piān wénzhāng bú tài cháng.")
+                == "Zhè piān wénzhāng bù tài cháng.")
     }
 }
 

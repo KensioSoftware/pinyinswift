@@ -36,6 +36,16 @@ func isCountedAt(_ words: [DecodedWord], _ at: Int) -> Bool {
         || toCharacters(before.text).allSatisfy { quantityCharacters.contains($0) }
 }
 
+/// The one-character kinship titles a surname can take, 张妈 among them.
+private let familyShortTitles: Set<String> = ["妈", "媽"]
+
+/// Whether a title after a surname is a kinship term for a story's animal, as
+/// in 熊妈妈 and 熊妈, the mother bear. That makes no name of the animal.
+func isStoryParent(_ surname: String, _ title: String) -> Bool {
+    storyAnimals.contains(surname)
+        && (familyTitles.contains(title) || familyShortTitles.contains(title))
+}
+
 /// Whether the character is a dynasty, named by the word after it.
 func isDynastyAt(_ words: [DecodedWord], _ at: Int) -> Bool {
     guard let word = words[js: at], let after = words[js: at + 1] else {

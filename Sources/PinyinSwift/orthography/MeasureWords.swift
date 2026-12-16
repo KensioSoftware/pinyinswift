@@ -13,22 +13,6 @@
 /// of their own.
 private let countingNumerals: Set<String> = Set(toCharacters("一三四五六七八九十两兩几幾"))
 
-/// The measure words written apart from the numeral before them, in both
-/// scripts.
-///
-/// A list, because the class is closed and the tags do not mark it. Measure
-/// words that make another word with 一 are left out: 一口 is also *flatly*,
-/// 一道 *together*, 一行 *a party*, 一面 *at the same time*, 一分 is in 十分
-/// *very*, and 一手 and 一方 are nouns. 年, 号, 日 and 周 are the number rule's
-/// (see NumberGrouping.swift).
-let measureWords: Set<String> = Set(
-    toCharacters(
-        "个個只隻条條本张張顿頓次件位天杯碗份句步封支枝段场場遍部片套块塊间間根班双雙门門"
-            + "群眼刻篇副头頭声聲代堆股对對排番层層匹束种種列阵陣盏盞卷团團滴叠疊宗局席幕台臺"
-            + "尊桩樁则則记記拳脚腳招尺寸岁歲回趟名届屆轮輪章节節课課页頁集辆輛首把棵座所"
-    )
-)
-
 /// Numeral and measure pairs written as one word because they are one.
 ///
 /// 一些 and 一点 are *some* and *a little*, 一下 a verbal measure the standard
@@ -45,18 +29,93 @@ private func isCount(_ word: DecodedWord) -> Bool {
         && !lexicalCounts.contains(word.text)
 }
 
+/// 多, which makes a number a rough one: 一百多个 is *a hundred or so*.
+private let roughly = "多"
+
+/// What a rough number counts besides the listed measure words. 多年 alone is
+/// *many years*, a word, and after a number it is 多 and 年.
+private let roughMeasures: Set<String> = measureWords.union(["年"])
+
+private let ge: Set<String> = ["个", "個"]
+private let person: Set<String> = ["个人", "個人"]
+
+/// Whether a word is a number written in 汉字, such as 一百 or 二十.
+private func isNumber(_ word: DecodedWord?) -> Bool {
+    guard let word else {
+        return false
+    }
+    return toCharacters(word.text).allSatisfy { quantityCharacters.contains($0) }
+}
+
+/// Whether a word is 多 and a measure word after a number.
+///
+/// 一百多个 is `yībǎi duō gè` (6.1.5.6). The dictionary holds 多个, 多岁,
+/// 多年 and 多次 as words, which they are where no number stands in front
+/// (多年以来).
+private func isRoughCount(_ word: DecodedWord, _ previous: DecodedWord?) -> Bool {
+    let characters = toCharacters(word.text)
+    return characters.count == 2
+        && characters[0] == roughly
+        && roughMeasures.contains(characters[1])
+        && isNumber(previous)
+}
+
+/// Whether a 个人 is the measure word and 人 after a rough number.
+///
+/// 十多个人 decodes as 十, 多 and 个人, *individual*. The decode's own rule
+/// for a counted 个人 stops at a rough number (see GeRule.swift).
+private func isCountedPerson(
+    _ word: DecodedWord, _ previous: DecodedWord?, _ before: DecodedWord?
+) -> Bool {
+    person.contains(word.text) && previous?.text == roughly && isNumber(before)
+}
+
+/// The parts of a count, with 个 in its fourth tone.
+///
+/// The standard prints the measure word 个 as `gè` after any number (两个人
+/// `liǎng gè rén`, 一百多个 `yībǎi duō gè`). The dictionary reads it toneless
+/// in 多个 and 几个.
+private func partsOf(_ word: DecodedWord) -> [DecodedWord] {
+    guard let (head, tail) = splitAt(word, toCharacters(word.text).count - 1) else {
+        return [word]
+    }
+    return [head, tail].map { part in
+        guard ge.contains(part.text) else {
+            return part
+        }
+        var counted = part
+        counted.reading = part.reading.map { syllable in
+            guard syllable.tone == .neutral else {
+                return syllable
+            }
+            var toned = syllable
+            toned.tone = .fourth
+            return toned
+        }
+        return counted
+    }
+}
+
 /// 一顿 is `yí dùn`: the numeral is written apart from its measure word.
 ///
 /// The parts keep the decode's readings, and the 一 sandhi comes out the same
-/// as before.
+/// as before. A 个 the dictionary reads toneless inside the word takes its
+/// fourth tone (see ``partsOf(_:)``). 多 and a measure word after a number
+/// divide the same way, and so does a longer number the dictionary holds with
+/// its measure word (十二个 `shí'èr gè`). A digit that carries on the number
+/// in front leaves its measure word too (see ``isCountTail(_:_:)``), and the
+/// number rule then writes the number as one word.
 let countedMeasures = GroupingRule(
     name: "counted-measures",
     apply: { words, _, _ in
-        words.flatMap { word -> [DecodedWord] in
-            guard isCount(word), let split = splitAt(word, 1) else {
-                return [word]
-            }
-            return [split.0, split.1]
+        words.enumerated().flatMap { at, word -> [DecodedWord] in
+            isCount(word)
+                || isLongCount(word)
+                || isCountTail(word, words[js: at - 1])
+                || isRoughCount(word, words[js: at - 1])
+                || isCountedPerson(word, words[js: at - 1], words[js: at - 2])
+                ? partsOf(word)
+                : [word]
         }
     }
 )

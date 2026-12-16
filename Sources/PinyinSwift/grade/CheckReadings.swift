@@ -19,12 +19,14 @@ func expectedReading(
     _ text: String,
     _ options: ConvertOptions
 ) -> [ExpectedSyllable] {
-    let readings = readingsThreeWays(dictionary, text, options)
+    let readings = readingsEachWay(dictionary, text, options)
 
     return readings.written.enumerated().map { index, written in
         // Sliced rather than indexed, so that a conversion reporting fewer
         // syllables than the others contributes nothing.
-        let alternate = readings.said.jsSlice(index, index + 1).map(\.syllable)
+        let alternate = [readings.said, readings.toned].flatMap {
+            $0.jsSlice(index, index + 1).map(\.syllable)
+        }
         let other = readings.spaced.jsSlice(index, index + 1).map(\.junction)
         return ExpectedSyllable(
             syllable: written.syllable,

@@ -56,7 +56,8 @@ private func isComplementBu(
         || (seesWords && isBetween(before, after.text, beyond))
 }
 
-/// The readings of a run's words with every complement 不 made toneless.
+/// The readings of a run's words with the complement 不 that `scope` names
+/// made toneless.
 ///
 /// `readings` holds one reading per word, which may be a locale's rather than
 /// the decoded one, and a word whose reading does not line up with its
@@ -65,11 +66,14 @@ func neutraliseBu(
     _ dictionary: PinyinDictionary,
     _ words: [DecodedWord],
     _ readings: [[Syllable]],
-    _ locale: ChineseLocale
+    _ locale: ChineseLocale,
+    _ scope: TonelessBu = .all
 ) -> [[Syllable]] {
-    if locale != .zhCN {
+    if locale != .zhCN || scope == .never {
         return readings
     }
+    let inWords = scope != .phrases
+    let inPhrases = scope != .words
     let seesWords = holdsWords(dictionary)
     return readings.enumerated().map { index, reading in
         guard let word = words[js: index] else {
@@ -79,15 +83,16 @@ func neutraliseBu(
             return reading
         }
         if isWordComplement(word) {
-            return withToneless(reading, 1)
+            return inWords ? withToneless(reading, 1) : reading
         }
-        return isComplementBu(
-            word,
-            words[js: index - 1],
-            words[js: index + 1],
-            words[js: index + 2],
-            seesWords
-        )
+        return inPhrases
+            && isComplementBu(
+                word,
+                words[js: index - 1],
+                words[js: index + 1],
+                words[js: index + 2],
+                seesWords
+            )
             ? withToneless(reading, 0)
             : reading
     }

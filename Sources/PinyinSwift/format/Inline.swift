@@ -60,8 +60,15 @@ extension PinyinDictionary {
             }
             for sentence in sentencesOf(segment.text) {
                 end += sentence.utf16.count
-                let reading = withoutLoneMarks(inlineReading(readablePart(sentence), options))
-                written.append(sentence + bracketed(reading, units, end))
+                let readable = readablePart(sentence)
+                let reading = withoutLoneMarks(inlineReading(readable, options))
+                // A stretch the dictionary has no reading for gets no
+                // brackets, since its reading would repeat it and a second
+                // run would read the copy again.
+                written.append(
+                    reading.isIdentical(to: readable)
+                        ? sentence
+                        : sentence + bracketed(reading, units, end))
             }
         }
         return written.joined()

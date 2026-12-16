@@ -89,6 +89,22 @@ func startsBySentenceEnding(_ text: String, _ isLast: Bool) -> Bool {
     return isEnding(characters[js: 0] ?? "", characters, 0)
 }
 
+/// Marks that end a clause inside a sentence, in either script.
+private let clauseEndings: Set<String> = [",", ";", ":", "，", "；", "："]
+
+/// Whether the text after a Han run starts with a comma, semicolon or colon.
+///
+/// Spaces and closing quotation marks before the mark are skipped, as
+/// ``startsBySentenceEnding(_:_:)`` skips them.
+func startsByClauseEnding(_ text: String) -> Bool {
+    // `text.trimStart().replace(/^[”’」』]*/u, "").trimStart()`
+    var scalars = Substring(text).unicodeScalars.drop { $0.isJavaScriptWhitespace }
+    scalars = scalars.drop { closingQuotes.contains($0) }
+    scalars = scalars.drop { $0.isJavaScriptWhitespace }
+    let rest = toCharacters(String(String.UnicodeScalarView(scalars)))
+    return clauseEndings.contains(rest[js: 0] ?? "")
+}
+
 /// Whether text is punctuated as a sentence rather than quoted as a word.
 func isSentence(_ text: String) -> Bool {
     let characters = toCharacters(text)
